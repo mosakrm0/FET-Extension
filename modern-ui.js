@@ -1059,13 +1059,17 @@
       xmlHttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
       xmlHttp.send(params);
       const text = (xmlHttp.responseText || '').trim();
-      if (!text) return null;
+      if (!text || text === 'null' || text === 'undefined') return null;
       let result = null;
       try {
         result = JSON.parse(text);
-      } catch (e) {
-        console.error('[FET95] Invalid JSON from sendRMIRequest:', e);
-        return null;
+      } catch (jsonErr) {
+        try {
+          result = (new Function('var result = null; result = ' + text + '; return result;'))();
+        } catch (evalErr) {
+          console.error('[FET95] Invalid response from sendRMIRequest:', evalErr);
+          return null;
+        }
       }
       if (result && result.exception) throw result.exception;
       return result;
