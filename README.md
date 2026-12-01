@@ -4,24 +4,35 @@
 ![Manifest](https://img.shields.io/badge/Manifest-V3-green.svg)
 ![Tech Stack](https://img.shields.io/badge/Tech-Vanilla_JS_%7C_CSS3-orange.svg)
 
-A lightweight, zero-dependency Chrome Extension that transforms the legacy student registration portals (`/reg_new/`) of **Al-Balqa Applied University (BAU)** — including the University Center and all BAU faculties and colleges — into an authentic, responsive **Vintage Windows 95** desktop experience, without affecting any backend functionality.
+A lightweight, zero-dependency Chrome Extension that transforms the legacy student registration portals (`/reg_new/`) of **Al-Balqa Applied University (BAU)** — including the University Center and all BAU faculties and colleges — into an authentic, responsive **Win95 Remastered Interactive Desktop OS** experience, without affecting any backend functionality.
 
 ## Key Features
 
-* **Authentic Windows 95 UI:** Classic `#008080` teal desktop, `#C0C0C0` 3D beveled window chrome, `#000080` → `#1084D0` titlebars, Explorer-style RTL sidebar, sunken data wells, and a bottom taskbar with a live system-tray clock.
+* **Win95 Remastered Desktop OS:** Subtle dithered `#008080` teal desktop with colorful 32px shortcut icons for every portal section, a compact **Student Info** desktop widget, and a bottom taskbar with **Show Desktop**, theme toggle, and a live system-tray clock.
+* **Single Active Tabbed Window:** Top folder-tab strip for 1-click switching between portal sections, plus working **Minimize (`_`)**, **Maximize/Restore (`□`)**, and **Close to Desktop (`×`)** window controls.
+* **Authentic `BAU 95` Start Menu:** Classic Start Menu with a vertical navy **`BAU 95`** banner, all 9 portal sections, Quick Print, Light/Dark theme toggle, and Shut Down (Logout).
+* **Win95 Network Logon Dialog:** Clean horizontal login dialog that preserves hidden JSP form fields and only displays actual server error messages.
 * **Classic Light & Win95 Night Dark Modes:** Switch seamlessly between Classic Win95 Light and Win95 Night Dark, synced live across all open portal tabs via `chrome.storage.local`.
-* **One-Click Enable/Disable:** Toggle the Windows 95 UI on or off anytime from the extension popup.
-* **Fully Responsive:** Adapts cleanly across wide desktops, laptops, tablets (off-canvas RTL drawer), and mobile screens (touch-friendly controls, `16px` inputs, and stacked grade cards).
-* **Practical Enhancements:** Client-side quick search/filter on long study plans and grade tables, one-click Student ID copy, and clean `@media print` transcript styling.
-* **Safe Legacy Integration:** Preserves all legacy JSP IDs, hidden login inputs, server error banners, and backend handlers.
+* **One-Click Enable/Disable:** Toggle the Windows 95 UI on or off anytime from the extension's Win95 Properties popup.
+* **Full Portal Coverage & Enhancements:**
+  * Overrides all core portal screens, including **Registration** (segmented Win95 plan progress bars, searchable courses grid, responsive section/registered tables) and **Diploma Equalization**.
+  * Client-side quick search/filter on long study plans and grade tables, one-click Student ID copy, and clean `@media print` transcript styling.
+  * Null-safe `sendRMIRequest` patch and `doOnLoad()` startup re-render so sections load instantly without requiring a page refresh.
+* **Fully Responsive:** Adapts cleanly across wide desktops, laptops, tablets (`<= 1024px`), and mobile screens (`<= 640px` touch-friendly controls and `16px` inputs; `<= 520px` stacked labeled grade cards).
+
+## Supported Portals
+
+Automatically activates on `/reg_new/*` across all HTTP/HTTPS ports for:
+
+`*.bau.edu.jo`, `*.fet.edu.jo`, `*.huson.edu.jo`, `*.amman.edu.jo`, `*.irbid.edu.jo`, `*.ajloun.edu.jo`, `*.karak.edu.jo`, `*.zarqa.edu.jo`, `*.aqaba.edu.jo`, `*.maan.edu.jo`, `*.shoubak.edu.jo`, `*.alia.edu.jo`, `*.rahma.edu.jo`
 
 ## Technical Architecture
 
-* `manifest.json`: Configured for **Manifest V3** with minimal `storage` permission, wired `action` popup, and `icons`.
+* `manifest.json`: Configured for **Manifest V3** with minimal `storage` permission, wired `action` popup, `icons`, and all-BAU `/reg_new/*` match patterns.
 * `content.js`: Isolated-world bridge that syncs `bauTheme` and `bauEnabled` via `chrome.storage.local` + `chrome.storage.onChanged` and injects `modern-ui.js` into the page's `MAIN` world.
-* `modern-ui.js`: Core Windows 95 UI engine that safely detects Login, Main Portal, and standalone subpages, overriding legacy rendering functions without breaking backend state.
-* `styles.css`: Clean, modular Windows 95 Design System with 3D bevels, Dark Mode tokens, responsive breakpoints, and print styles.
-* `popup.html` / `popup.js`: Windows 95 Properties dialog for toggling the extension and switching themes.
+* `modern-ui.js`: MAIN-world Win95 Desktop OS engine that safely detects Login, Main Portal, and standalone subpages, overriding legacy rendering functions while preserving all backend state.
+* `styles.css`: Clean, modular Win95 Remastered Design System with 3D bevels, Dark Mode tokens, responsive breakpoints, and print styles.
+* `popup.html` / `popup.js`: Win95 Properties dialog for toggling the extension, switching themes, and opening BAU's all-faculties registration hub.
 
 ## Installation (Developer Mode)
 
@@ -31,8 +42,8 @@ A lightweight, zero-dependency Chrome Extension that transforms the legacy stude
    ```
 2. Open Google Chrome and navigate to `chrome://extensions/`.
 3. Enable **Developer mode** (top right).
-4. Click **Load unpacked** and select this repository folder.
-5. Visit the FET Student Portal (`/reg_new/`) and enjoy the Windows 95 experience.
+4. Click **Load unpacked** and select the `FET-Extension` folder.
+5. Visit any BAU Student Portal (`/reg_new/`) and enjoy the Windows 95 experience.
 
 ## Project Structure
 
@@ -40,9 +51,9 @@ A lightweight, zero-dependency Chrome Extension that transforms the legacy stude
 ├── icons/               # Retro Win95 extension icons (16x16, 48x48, 128x128)
 ├── content.js           # Isolated-world bridge & storage sync
 ├── manifest.json        # Extension configuration (Manifest V3)
-├── modern-ui.js         # MAIN-world Win95 UI engine & legacy overrides
+├── modern-ui.js         # MAIN-world Win95 Desktop OS engine & legacy overrides
 ├── popup.html           # Win95 Properties popup interface
 ├── popup.js             # Popup theme & enable/disable logic
 ├── README.md            # Project documentation
-└── styles.css           # Windows 95 Design System & responsive styles
+└── styles.css           # Win95 Remastered Design System & responsive styles
 ```
