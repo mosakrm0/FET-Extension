@@ -1,51 +1,48 @@
-# BAU Portal Modernizer (Chrome Extension)
+# FET Portal 95 (Chrome Extension)
 
-![Version](https://img.shields.io/badge/version-0.0.1-blue.svg)
+![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)
 ![Manifest](https://img.shields.io/badge/Manifest-V3-green.svg)
 ![Tech Stack](https://img.shields.io/badge/Tech-Vanilla_JS_%7C_CSS3-orange.svg)
 
-A powerful Chrome Extension designed to completely overhaul and modernize the legacy student portal of **Al-Balqa Applied University (BAU) - Faculty of Engineering Technology (FET)**. 
+A lightweight, zero-dependency Chrome Extension that transforms the legacy student portal of **Al-Balqa Applied University (BAU) - Faculty of Engineering Technology (FET)** into an authentic, responsive **Vintage Windows 95** desktop experience—without affecting any backend functionality.
 
-This extension injects a fresh, responsive, and accessible UI over the existing JSP-based system without affecting the core backend functionality.
+## Key Features
 
-##  Key Features
+* **Authentic Windows 95 UI:** Classic `#008080` teal desktop, `#C0C0C0` 3D beveled window chrome, `#000080` → `#1084D0` titlebars, Explorer-style RTL sidebar, sunken data wells, and a bottom taskbar with a live system-tray clock.
+* **Classic Light & Win95 Night Dark Modes:** Switch seamlessly between Classic Win95 Light and Win95 Night Dark, synced live across all open portal tabs via `chrome.storage.local`.
+* **One-Click Enable/Disable:** Toggle the Windows 95 UI on or off anytime from the extension popup.
+* **Fully Responsive:** Adapts cleanly across wide desktops, laptops, tablets (off-canvas RTL drawer), and mobile screens (touch-friendly controls, `16px` inputs, and stacked grade cards).
+* **Practical Enhancements:** Client-side quick search/filter on long study plans and grade tables, one-click Student ID copy, and clean `@media print` transcript styling.
+* **Safe Legacy Integration:** Preserves all legacy JSP IDs, hidden login inputs, server error banners, and backend handlers.
 
-*  **Complete UI/UX Overhaul:** Replaces the outdated table-based layouts with a modern, glassmorphism-inspired design system.
-*  **Dark & Light Mode:** Built-in theme toggler synced locally via `chrome.storage` for a consistent experience across sessions.
-*  **Zero Dependencies:** Built entirely with Vanilla JavaScript and CSS. Extremely lightweight and fast.
-*  **Legacy Code Overriding:** Cleverly intercepts and overrides legacy global rendering functions (e.g., `getBlockCode`, `getMarksTable`) to output modern HTML structures.
-*  **Responsive Design:** Introduces a collapsible sidebar and mobile-friendly grids, making the portal usable on all screen sizes.
-*  **Better Typography:** Integrates the 'Tajawal' Google Font for highly readable Arabic text.
+## Technical Architecture
 
-##  Technical Architecture
+* `manifest.json`: Configured for **Manifest V3** with minimal `storage` permission, wired `action` popup, and `icons`.
+* `content.js`: Isolated-world bridge that syncs `bauTheme` and `bauEnabled` via `chrome.storage.local` + `chrome.storage.onChanged` and injects `modern-ui.js` into the page's `MAIN` world.
+* `modern-ui.js`: Core Windows 95 UI engine that safely detects Login, Main Portal, and standalone subpages, overriding legacy rendering functions without breaking backend state.
+* `styles.css`: Clean, modular Windows 95 Design System with 3D bevels, Dark Mode tokens, responsive breakpoints, and print styles.
+* `popup.html` / `popup.js`: Windows 95 Properties dialog for toggling the extension and switching themes.
 
-* `manifest.json`: Configured for **Manifest V3** with strict, isolated permissions (`activeTab`, `storage`).
-* `content.js`: Acts as the bridge. It operates in the isolated world, injects fonts, and securely loads the main UI script.
-* `modern-ui.js`: The core engine. Injected into the page's MAIN world to override legacy portal functions, scrape necessary data, and dynamically render the new UI components.
-* `styles.css`: A comprehensive CSS file utilizing CSS variables, flexbox/grid layouts, and smooth animations.
-* `popup.html/js`: A sleek extension popup to control the theme settings globally.
+## Installation (Developer Mode)
 
-##  Installation (Developer Mode)
-
-Since this extension is not yet published on the Chrome Web Store, you can install it locally:
-
-1. Clone this repository to your local machine:
+1. Clone this repository:
    ```bash
-   git clone [https://github.com/mosakrm0/bau-portal-modernizer.git](https://github.com/mosakrm0/bau-portal-modernizer.git)
-   Open Google Chrome and navigate to chrome://extensions/.
+   git clone https://github.com/mosakrm0/bau-portal-modernizer.git
    ```
-2. Enable "Developer mode" (toggle switch in the top right corner).
-3. Click on "Load unpacked" and select the folder containing the cloned repository.
-4. Visit the BAU Student Portal and enjoy the new experience!
+2. Open Google Chrome and navigate to `chrome://extensions/`.
+3. Enable **Developer mode** (top right).
+4. Click **Load unpacked** and select this repository folder.
+5. Visit the FET Student Portal (`/reg_new/`) and enjoy the Windows 95 experience.
 
-##  Project Structure
+## Project Structure
 
 ```text
-├── icons/               # Extension icons (16x16, 48x48, 128x128)
-├── content.js           # Content script to bridge isolated/main worlds
-├── manifest.json        # Extension configuration (V3)
-├── modern-ui.js         # Core logic (DOM manipulation & function overrides)
-├── popup.html           # Extension popup interface
-├── popup.js             # Extension popup logic (Theme syncing)
-└── styles.css           # Global modern stylesheet
+├── icons/               # Retro Win95 extension icons (16x16, 48x48, 128x128)
+├── content.js           # Isolated-world bridge & storage sync
+├── manifest.json        # Extension configuration (Manifest V3)
+├── modern-ui.js         # MAIN-world Win95 UI engine & legacy overrides
+├── popup.html           # Win95 Properties popup interface
+├── popup.js             # Popup theme & enable/disable logic
+├── README.md            # Project documentation
+└── styles.css           # Windows 95 Design System & responsive styles
 ```

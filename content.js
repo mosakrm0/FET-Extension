@@ -1,55 +1,94 @@
 /* ============================================================
-   BAU Portal Modernizer — Content Script (Isolated World)
-   Injects Google Fonts + modern-ui.js into the page
-   Syncs theme between page world and chrome.storage
+   FET Portal 95 — Content Script (Isolated World)
+   Bridges chrome.storage.local <-> page MAIN world
+   Injects Tajawal font + modern-ui.js when enabled
    ============================================================ */
 (function () {
-  // 1. Inject Google Fonts
-  var font = document.createElement('link');
-  font.rel = 'stylesheet';
-  font.href = 'https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap';
-  document.head.appendChild(font);
+  'use strict';
 
-  // 2. Inject modern-ui.js into the PAGE's world (bypasses CSP)
-  var script = document.createElement('script');
-  script.src = chrome.runtime.getURL('modern-ui.js');
-  script.charset = 'utf-8';
-  (document.head || document.documentElement).appendChild(script);
+  if (window.__FET95_CONTENT_LOADED__) return;
+  window.__FET95_CONTENT_LOADED__ = true;
 
-  // 3. Listen for popup theme messages
-  try {
-    chrome.runtime.onMessage.addListener(function (msg) {
-      if (msg.action === 'setTheme') {
-        try { localStorage.setItem('bau-theme', msg.theme); } catch (e) {}
-        document.body.setAttribute('data-theme', msg.theme);
-        var lbl = document.getElementById('bauLbl');
-        if (lbl) lbl.textContent = msg.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي';
+  function applyThemeToDOM(theme) {
+    const t = theme === 'dark' ? 'dark' : 'light';
+    try { localStorage.setItem('bau-theme', t); } catch (e) {}
+    document.documentElement.setAttribute('data-theme', t);
+    if (document.body) {
+      document.body.setAttribute('data-theme', t);
+    }
+    window.dispatchEvent(new CustomEvent('fet95-theme-sync', { detail: { theme: t } }));
+  }
+
+  function injectAssets() {
+    const font = document.createElement('link');
+    font.rel = 'stylesheet';
+    font.href = 'https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap';
+    (document.head || document.documentElement).appendChild(font);
+
+    const script = document.createElement('script');
+    script.src = chrome.runtime.getURL('modern-ui.js');
+    script.charset = 'utf-8';
+    (document.head || document.documentElement).appendChild(script);
+  }
+
+  function startBodyObserver() {
+    const observer = new MutationObserver(function (mutations) {
+      for (const m of mutations) {
+        if (m.attributeName === 'data-theme' && document.body) {
+          const theme = document.body.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+          try {
+            chrome.storage.local.set({ bauTheme: theme });
+          } catch (e) {}
+        }
       }
     });
-  } catch (e) {}
 
-  // 4. Observe data-theme changes on <body> (fired by modern-ui.js)
-  //    and sync to chrome.storage so the popup stays in sync
-  var observer = new MutationObserver(function (mutations) {
-    mutations.forEach(function (m) {
-      if (m.attributeName === 'data-theme') {
-        var theme = document.body.getAttribute('data-theme') || 'light';
-        try {
-          chrome.storage.local.set({ bauTheme: theme });
-        } catch (e) {}
-      }
-    });
-  });
-
-  // Start observing once <body> is available
-  function startObserving() {
     if (document.body) {
       observer.observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
     } else {
       document.addEventListener('DOMContentLoaded', function () {
-        observer.observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
+        if (document.body) {
+          observer.observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
+        }
       });
     }
   }
-  startObserving();
+
+  // Initial load from chrome.storage.local
+  try {
+    chrome.storage.local.get(['bauTheme', 'bauEnabled'], function (result) {
+      const enabled = result.bauEnabled !== false;
+      const theme = result.bauTheme === 'dark' ? 'dark' : 'light';
+
+      if (!enabled) {
+        document.documentElement.setAttribute('data-fet95-disabled', 'true');
+        if (document.body) document.body.classList.remove('bau-modern');
+        return;
+      }
+
+      document.documentElement.removeAttribute('data-fet95-disabled');
+      applyThemeToDOM(theme);
+      injectAssets();
+      startBodyObserver();
+    });
+  } catch (e) {
+    // Fallback if storage is unavailable
+    injectAssets();
+    startBodyObserver();
+  }
+
+  // Live sync across all open tabs when popup or another tab changes settings
+  try {
+    chrome.storage.onChanged.addListener(function (changes, areaName) {
+      if (areaName !== 'local') return;
+      if (changes.bauEnabled) {
+        window.location.reload();
+        return;
+      }
+      if (changes.bauTheme) {
+        applyThemeToDOM(changes.bauTheme.newValue);
+      }
+    });
+  } catch (e) {}
 })();

@@ -1,19 +1,31 @@
 {
   "manifest_version": 3,
-  "name": "FET Portal Modernizer",
-  "version": "0.0.1",
-  "description": "يحول بوابة كلية الهندسة التكنولوجية إلى تصميم حديث وعصري",
+  "name": "FET Portal 95",
+  "version": "1.0.0",
+  "description": "يحوّل بوابة كلية الهندسة التكنولوجية إلى واجهة Windows 95 كلاسيكية متجاوبة مع جميع الشاشات",
   "permissions": [
-    "storage",
-    "activeTab",
-    "tabs"
+    "storage"
   ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "FET Portal 95",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
   "content_scripts": [
     {
       "matches": [
-        "http://appsrv2.fet.edu.jo:7777/reg_new/*",
-        "http://appsrv1.fet.edu.jo:7777/reg_new/*",
-        "http://appserver.fet.edu.jo:7778/reg_new/*"
+        "*://appsrv2.fet.edu.jo/reg_new/*",
+        "*://appsrv1.fet.edu.jo/reg_new/*",
+        "*://appserver.fet.edu.jo/reg_new/*"
       ],
       "css": [
         "styles.css"
@@ -31,9 +43,9 @@
         "icons/*"
       ],
       "matches": [
-        "http://appsrv2.fet.edu.jo:7777/*",
-        "http://appsrv1.fet.edu.jo:7777/*",
-        "http://appserver.fet.edu.jo:7778/*"
+        "*://appsrv2.fet.edu.jo/*",
+        "*://appsrv1.fet.edu.jo/*",
+        "*://appserver.fet.edu.jo/*"
       ]
     }
   ]
