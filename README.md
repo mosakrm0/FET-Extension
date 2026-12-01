@@ -29,8 +29,9 @@ Automatically activates on `/reg_new/*` across all HTTP/HTTPS ports for:
 ## Technical Architecture
 
 * `manifest.json`: Configured for **Manifest V3** with minimal `storage` permission, wired `action` popup, `icons`, and all-BAU `/reg_new/*` match patterns.
-* `content.js`: Isolated-world bridge that syncs `bauTheme` and `bauEnabled` via `chrome.storage.local` + `chrome.storage.onChanged` and injects `modern-ui.js` into the page's `MAIN` world.
+* `content.js`: Isolated-world bridge that syncs `bauTheme` and `bauEnabled` via `chrome.storage.local` + `chrome.storage.onChanged` and injects `styles.css`, `modern-ui.js`, and `modules/*.js` into the page's `MAIN` world.
 * `modern-ui.js`: MAIN-world Win95 Desktop OS engine that safely detects Login, Main Portal, and standalone subpages, overriding legacy rendering functions while preserving all backend state.
+* `modules/`: Modular feature overrides for `registration.js`, `grades-plan.js`, `portal-apps.js`, and `bootstrap.js` (final startup re-render).
 * `styles.css`: Clean, modular Win95 Remastered Design System with 3D bevels, Dark Mode tokens, responsive breakpoints, and print styles.
 * `popup.html` / `popup.js`: Win95 Properties dialog for toggling the extension, switching themes, and opening BAU's all-faculties registration hub.
 
@@ -49,6 +50,11 @@ Automatically activates on `/reg_new/*` across all HTTP/HTTPS ports for:
 
 ```text
 ├── icons/               # Retro Win95 extension icons (16x16, 48x48, 128x128)
+├── modules/             # Modular feature overrides & bootstrap loader
+│   ├── bootstrap.js     # Final startup re-render (doOnLoad)
+│   ├── grades-plan.js   # Study plan & grades overrides
+│   ├── portal-apps.js   # Services, announcements, payment, transfer, etc.
+│   └── registration.js  # Course registration & section overrides
 ├── content.js           # Isolated-world bridge & storage sync
 ├── manifest.json        # Extension configuration (Manifest V3)
 ├── modern-ui.js         # MAIN-world Win95 Desktop OS engine & legacy overrides

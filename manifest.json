@@ -37,9 +37,6 @@
         "*://*.alia.edu.jo/reg_new/*",
         "*://*.rahma.edu.jo/reg_new/*"
       ],
-      "css": [
-        "styles.css"
-      ],
       "js": [
         "content.js"
       ],
@@ -49,6 +46,7 @@
   "web_accessible_resources": [
     {
       "resources": [
+        "styles.css",
         "modern-ui.js",
         "modules/*",
         "icons/*"

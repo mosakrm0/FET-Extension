@@ -853,8 +853,12 @@ body.bau-modern select,
   border-bottom: 2px solid var(--bevel-light) !important;
   border-left: 2px solid var(--bevel-shadow) !important;
   box-shadow: inset 1px 1px 0 var(--bevel-dark) !important;
-  outline: none !important;
   direction: rtl;
+}
+
+body.bau-modern :focus-visible {
+  outline: 2px dotted var(--text) !important;
+  outline-offset: 2px;
 }
 
 body.bau-modern input[dir="ltr"],
@@ -2856,6 +2860,15 @@ body.bau-modern button.bau-preset-btn.active,
 
   .bau-student-ribbon {
     padding: 8px;
+  }
+
+  body.bau-modern .input_form_input {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  body.bau-modern .input_form_label {
+    width: auto !important;
   }
 
   .bau-ribbon-toggle-btn {

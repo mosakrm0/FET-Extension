@@ -20,11 +20,11 @@
   function _decodeEntities(str) {
     let out = str;
     if (typeof document !== 'undefined' && document.createElement) {
-      if (!_entityDecoder) _entityDecoder = document.createElement('div');
+      if (!_entityDecoder) _entityDecoder = document.createElement('textarea');
       for (let pass = 0; pass < 2; pass++) {
         if (out.indexOf('&') === -1 && out.indexOf('<') === -1) break;
         _entityDecoder.innerHTML = out;
-        const decoded = _entityDecoder.textContent || '';
+        const decoded = _entityDecoder.value || '';
         if (decoded === out) break;
         out = decoded;
       }

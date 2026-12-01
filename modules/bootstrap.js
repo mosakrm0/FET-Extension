@@ -9,7 +9,10 @@
   if (window.__FET95_BOOTSTRAPPED__) return;
   window.__FET95_BOOTSTRAPPED__ = true;
 
-  if (!window.BAU95) return;
+  if (!window.BAU95) {
+    console.warn('[FET95] window.BAU95 not found; skipping bootstrap.');
+    return;
+  }
 
   if (typeof window.doOnLoad === 'function') {
     try {

@@ -52,10 +52,10 @@
   function _decode(str) {
     let s = _val(str);
     if (s.indexOf('&') === -1 && s.indexOf('<') === -1) return s.replace(/\u00A0/g, ' ');
-    if (!_decodeEl) _decodeEl = document.createElement('div');
+    if (!_decodeEl) _decodeEl = document.createElement('textarea');
     for (let pass = 0; pass < 2; pass++) {
       _decodeEl.innerHTML = s;
-      const next = _decodeEl.textContent || '';
+      const next = _decodeEl.value || '';
       if (next === s) break;
       s = next;
       if (s.indexOf('&') === -1 && s.indexOf('<') === -1) break;
@@ -281,7 +281,7 @@
       '</button>';
 
     tabsHTML +=
-      '<button type="button" class="win95-window-tab" data-idx="' + n + '" data-fn="' + NAV[n].fn + '">' +
+      '<button type="button" class="win95-window-tab" role="tab" data-idx="' + n + '" data-fn="' + NAV[n].fn + '">' +
       '<span class="win95-tab-icon">' + NAV[n].ic + '</span>' +
       '<span>' + NAV[n].label + '</span>' +
       '</button>';
@@ -318,7 +318,7 @@
     '    <main id="workspace" class="bau-workspace"></main>' +
     '    <footer class="win95-statusbar">' +
     '      <span class="win95-status-panel" id="bauStatusText">جاهز</span>' +
-    '      <span class="win95-status-panel">جامعة البلقاء التطبيقية &copy; ' + yr + ' — <a href="http://www.bau.edu.jo" target="_blank" rel="noopener">www.bau.edu.jo</a></span>' +
+    '      <span class="win95-status-panel">جامعة البلقاء التطبيقية &copy; ' + yr + ' — <a href="https://www.bau.edu.jo" target="_blank" rel="noopener">www.bau.edu.jo</a></span>' +
     '    </footer>' +
     '  </div>' +
     '</div>' +
@@ -361,9 +361,11 @@
   const taskTab = document.getElementById('bauTaskTab');
 
   function _closeStartMenu() {
+    const hadFocusInside = !startMenu.hidden && document.activeElement && startMenu.contains(document.activeElement);
     startMenu.hidden = true;
     startBtn.setAttribute('aria-expanded', 'false');
     startBtn.classList.remove('pressed');
+    if (hadFocusInside) startBtn.focus();
   }
 
   function _toggleStartMenu(e) {
@@ -372,6 +374,10 @@
     startMenu.hidden = !opening;
     startBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
     startBtn.classList.toggle('pressed', opening);
+    if (opening) {
+      const firstItem = startMenu.querySelector('.win95-start-item');
+      if (firstItem) firstItem.focus();
+    }
   }
 
   function _minimizeWindow() {
@@ -853,7 +859,10 @@
     for (let i = 0; i < sortHeaders.length; i++) {
       if (sortHeaders[i].dataset.bauBound) continue;
       sortHeaders[i].dataset.bauBound = '1';
-      sortHeaders[i].addEventListener('click', function () {
+      sortHeaders[i].setAttribute('tabindex', '0');
+      sortHeaders[i].setAttribute('role', 'button');
+      sortHeaders[i].setAttribute('aria-sort', 'none');
+      const handleSort = function () {
         const colIdx = parseInt(this.getAttribute('data-sort-col'), 10);
         if (isNaN(colIdx)) return;
         const table = this.closest('table');
@@ -864,8 +873,10 @@
         const allTh = table.querySelectorAll('thead th[data-sort-col]');
         for (let h = 0; h < allTh.length; h++) {
           allTh[h].classList.remove('sort-asc', 'sort-desc');
+          allTh[h].setAttribute('aria-sort', 'none');
         }
         this.classList.add(dir === 'asc' ? 'sort-asc' : 'sort-desc');
+        this.setAttribute('aria-sort', dir === 'asc' ? 'ascending' : 'descending');
 
         const rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
         rows.sort(function (a, b) {
@@ -885,6 +896,13 @@
 
         for (let r = 0; r < rows.length; r++) {
           tbody.appendChild(rows[r]);
+        }
+      };
+      sortHeaders[i].addEventListener('click', handleSort);
+      sortHeaders[i].addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleSort.call(this);
         }
       });
     }
@@ -1025,7 +1043,10 @@
      CORE LEGACY OVERRIDES
      ══════════════════════════════════════════════════════════ */
 
-  /* Patch legacy sendRMIRequest so void/null RMI responses don't throw */
+  /* Patch legacy sendRMIRequest so void/null RMI responses don't throw.
+     NOTE: Synchronous XHR (async = false) is intentionally preserved for
+     backward compatibility with legacy portal callers that expect a
+     synchronous return value from window.sendRMIRequest(params). */
   if (typeof window.sendRMIRequest === 'function') {
     window.sendRMIRequest = function (params) {
       let url = location.href;
@@ -1037,14 +1058,14 @@
       xmlHttp.open('POST', url, false);
       xmlHttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
       xmlHttp.send(params);
-      const text = xmlHttp.responseText;
+      const text = (xmlHttp.responseText || '').trim();
+      if (!text) return null;
       let result = null;
       try {
         result = JSON.parse(text);
       } catch (e) {
-        // Fallback for non-strict JSON responses from legacy server
-        // eslint-disable-next-line no-eval
-        eval('result=' + text + ';');
+        console.error('[FET95] Invalid JSON from sendRMIRequest:', e);
+        return null;
       }
       if (result && result.exception) throw result.exception;
       return result;

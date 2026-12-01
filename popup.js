@@ -18,7 +18,19 @@
     enabledCheckbox.checked = enabled !== false;
   }
 
+  const versionBadge = document.getElementById('versionBadge');
+  if (versionBadge && chrome.runtime && typeof chrome.runtime.getManifest === 'function') {
+    const manifest = chrome.runtime.getManifest();
+    if (manifest && manifest.version) {
+      versionBadge.textContent = 'v' + manifest.version;
+    }
+  }
+
   chrome.storage.local.get(['bauTheme', 'bauEnabled'], function (result) {
+    if (chrome.runtime.lastError || !result) {
+      applyUI('light', true);
+      return;
+    }
     const theme = result.bauTheme === 'dark' ? 'dark' : 'light';
     const enabled = result.bauEnabled !== false;
     applyUI(theme, enabled);
