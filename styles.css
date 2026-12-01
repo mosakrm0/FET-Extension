@@ -37,6 +37,49 @@
 
   --taskbar-height: 40px;
   --font-family: 'Tajawal', 'Tahoma', 'MS Sans Serif', Arial, sans-serif;
+
+  /* Dashboard & Hybrid View Tokens (Light) */
+  --grade-honor-bg: #FFF6CC;
+  --grade-honor-text: #6B4700;
+  --grade-honor-border: #C49100;
+  --grade-pass-bg: #DFF0D8;
+  --grade-pass-text: #145A1A;
+  --grade-pass-border: #4F9A54;
+  --grade-fail-bg: #FADBD8;
+  --grade-fail-text: #921010;
+  --grade-fail-border: #C0392B;
+  --grade-inprogress-bg: #DDEAFB;
+  --grade-inprogress-text: #0C4085;
+  --grade-inprogress-border: #3B78C9;
+  --grade-neutral-bg: #EAEAEA;
+  --grade-neutral-text: #444444;
+  --grade-neutral-border: #999999;
+
+  --chart-bg: #FFFFFF;
+  --chart-grid: #D8D8D8;
+  --chart-axis: #555555;
+  --chart-bar: #1084D0;
+  --chart-bar-stroke: #000080;
+  --chart-line: #006600;
+  --chart-dot: #004D00;
+  --chart-label: #222222;
+
+  --lcd-bg: #0D1B0E;
+  --lcd-text: #4CFF6A;
+  --lcd-glow: 0 0 6px rgba(76, 255, 106, 0.35);
+
+  --badge-ok-bg: #DFF0D8;
+  --badge-ok-text: #1B5E20;
+  --badge-warn-bg: #FFF3CD;
+  --badge-warn-text: #7A5200;
+  --badge-canceled-bg: #000080;
+  --badge-canceled-text: #FFFFFF;
+  --badge-closed-bg: #A80000;
+  --badge-closed-text: #FFFFFF;
+
+  --qa-q-bg: #F5F7FB;
+  --qa-a-bg: #F3FAF4;
+  --notice-head-bg: #D4D0C8;
 }
 
 [data-theme="dark"] {
@@ -67,6 +110,49 @@
   --table-alt-row: #202020;
   --table-row-hover: #2A3542;
   --input-bg: #141414;
+
+  /* Dashboard & Hybrid View Tokens (Dark) */
+  --grade-honor-bg: #3B2F0C;
+  --grade-honor-text: #FFD54F;
+  --grade-honor-border: #C49100;
+  --grade-pass-bg: #13331F;
+  --grade-pass-text: #7CE39B;
+  --grade-pass-border: #2E7D4A;
+  --grade-fail-bg: #3F1717;
+  --grade-fail-text: #FF8A80;
+  --grade-fail-border: #B71C1C;
+  --grade-inprogress-bg: #142B47;
+  --grade-inprogress-text: #82BFFF;
+  --grade-inprogress-border: #2D68A8;
+  --grade-neutral-bg: #2D3136;
+  --grade-neutral-text: #BDC6CF;
+  --grade-neutral-border: #555C64;
+
+  --chart-bg: #14181D;
+  --chart-grid: #2D353F;
+  --chart-axis: #8A96A3;
+  --chart-bar: #2B82C9;
+  --chart-bar-stroke: #66B2FF;
+  --chart-line: #66D98A;
+  --chart-dot: #8DF0AB;
+  --chart-label: #D8E0E8;
+
+  --lcd-bg: #081209;
+  --lcd-text: #59FF78;
+  --lcd-glow: 0 0 8px rgba(89, 255, 120, 0.42);
+
+  --badge-ok-bg: #163823;
+  --badge-ok-text: #81E29E;
+  --badge-warn-bg: #3B2E0D;
+  --badge-warn-text: #FFD56B;
+  --badge-canceled-bg: #1B4F8A;
+  --badge-canceled-text: #FFFFFF;
+  --badge-closed-bg: #8E1B1B;
+  --badge-closed-text: #FFFFFF;
+
+  --qa-q-bg: #1E2530;
+  --qa-a-bg: #18281E;
+  --notice-head-bg: #363636;
 }
 
 /* ── 2. Base Reset ────────────────────────────────────────── */
@@ -552,6 +638,8 @@ body.bau-modern .bau-card-body:has(> table[border="1"]) {
   border-right: 2px solid var(--bevel-light);
   border-bottom: 2px solid var(--bevel-light);
   border-left: 2px solid var(--bevel-shadow);
+  max-height: 620px;
+  overflow: auto;
 }
 
 .bau-table,
@@ -570,7 +658,7 @@ body.bau-modern table[border="1"] td[bgcolor] {
   color: var(--text) !important;
   font-weight: 700 !important;
   font-size: 12px !important;
-  padding: 8px 10px !important;
+  padding: 9px 12px !important;
   text-align: right;
   border-top: 1px solid var(--bevel-light) !important;
   border-left: 1px solid var(--bevel-light) !important;
@@ -579,9 +667,44 @@ body.bau-modern table[border="1"] td[bgcolor] {
   white-space: nowrap;
 }
 
+.bau-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.bau-table thead th[data-sort-col] {
+  cursor: pointer;
+  user-select: none;
+}
+
+.bau-table thead th[data-sort-col]:hover {
+  background: var(--table-row-hover) !important;
+  color: var(--primary) !important;
+}
+
+.bau-table thead th[data-sort-col]::after {
+  content: " ⇅";
+  opacity: 0.42;
+  font-size: 10px;
+  margin-inline-start: 4px;
+}
+
+.bau-table thead th[data-sort-col].sort-asc::after {
+  content: " ▲";
+  opacity: 1;
+  color: var(--primary);
+}
+
+.bau-table thead th[data-sort-col].sort-desc::after {
+  content: " ▼";
+  opacity: 1;
+  color: var(--primary);
+}
+
 .bau-table tbody td,
 body.bau-modern table[border="1"] tr:not(:first-child) td {
-  padding: 8px 10px !important;
+  padding: 9px 12px !important;
   border: 1px solid var(--border) !important;
   color: var(--text) !important;
   vertical-align: middle !important;
@@ -617,13 +740,15 @@ body.bau-modern table[border="1"] td[style*="background:red"] {
 }
 
 /* ── 9. Buttons & Form Controls ───────────────────────────── */
-body.bau-modern input[type="button"],
-body.bau-modern input[type="submit"],
-body.bau-modern button:not(.win95-win-btn):not(.win95-desktop-icon):not(.win95-start-item):not(.win95-window-tab),
-.bau-btn-primary,
-.bau-btn-danger,
-.bau-btn-outline,
-.bau-btn-sm {
+:where(
+  body.bau-modern input[type="button"],
+  body.bau-modern input[type="submit"],
+  body.bau-modern button:not(.win95-win-btn):not(.win95-desktop-icon):not(.win95-start-item):not(.win95-window-tab):not(.bau-accordion-head),
+  .bau-btn-primary,
+  .bau-btn-danger,
+  .bau-btn-outline,
+  .bau-btn-sm
+) {
   background: var(--win-bg) !important;
   color: var(--text) !important;
   font-family: var(--font-family) !important;
@@ -639,9 +764,11 @@ body.bau-modern button:not(.win95-win-btn):not(.win95-desktop-icon):not(.win95-s
   box-shadow: inset 1px 1px 0 var(--bevel-highlight), inset -1px -1px 0 var(--bevel-shadow) !important;
 }
 
-body.bau-modern input[type="button"]:active,
-body.bau-modern input[type="submit"]:active,
-body.bau-modern button:not(.win95-win-btn):not(.win95-desktop-icon):not(.win95-start-item):not(.win95-window-tab):active {
+:where(
+  body.bau-modern input[type="button"]:active,
+  body.bau-modern input[type="submit"]:active,
+  body.bau-modern button:not(.win95-win-btn):not(.win95-desktop-icon):not(.win95-start-item):not(.win95-window-tab):not(.bau-accordion-head):active
+) {
   border-top: 2px solid var(--bevel-dark) !important;
   border-right: 2px solid var(--bevel-light) !important;
   border-bottom: 2px solid var(--bevel-light) !important;
@@ -730,6 +857,12 @@ body.bau-modern select,
   direction: rtl;
 }
 
+body.bau-modern input[dir="ltr"],
+body.bau-modern textarea[dir="ltr"],
+body.bau-modern select[dir="ltr"] {
+  direction: ltr;
+}
+
 .bau-textarea {
   min-height: 120px;
   resize: vertical;
@@ -751,6 +884,33 @@ body.bau-modern select,
 .win95-progress-fill {
   height: 100%;
   background: repeating-linear-gradient(90deg, var(--primary) 0px, var(--primary) 8px, transparent 8px, transparent 10px);
+  transition: width 0.25s ease;
+}
+
+.win95-progress.win95-progress-lg {
+  height: 22px;
+  margin-top: 0;
+  padding: 2px;
+  box-shadow: inset 1px 1px 0 var(--bevel-dark);
+}
+
+.win95-progress.win95-progress-lg .win95-progress-fill {
+  background: repeating-linear-gradient(90deg, var(--accent) 0px, var(--accent) 10px, transparent 10px, transparent 13px);
+}
+
+.win95-progress.win95-progress-sm {
+  height: 10px;
+  width: 96px;
+  min-width: 72px;
+  margin-top: 0;
+  padding: 1px;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.win95-progress.win95-progress-sm .win95-progress-fill {
+  background: repeating-linear-gradient(90deg, var(--primary) 0px, var(--primary) 5px, transparent 5px, transparent 7px);
 }
 
 .bau-courses-grid {
@@ -767,16 +927,22 @@ body.bau-modern select,
 }
 
 .win95-badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   padding: 2px 8px;
   font-size: 11px;
   font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
   border: 1px solid var(--bevel-dark);
 }
 
-.win95-badge-ok { background: #DFF0D8; color: #1B5E20; }
-.win95-badge-canceled { background: #000080; color: #FFFFFF; }
-.win95-badge-closed { background: #A80000; color: #FFFFFF; }
+.win95-badge-ok { background: var(--badge-ok-bg); color: var(--badge-ok-text); }
+.win95-badge-warn { background: var(--badge-warn-bg); color: var(--badge-warn-text); }
+.win95-badge-canceled { background: var(--badge-canceled-bg); color: var(--badge-canceled-text); }
+.win95-badge-closed { background: var(--badge-closed-bg); color: var(--badge-closed-text); }
 
 .bau-reg-summary {
   margin-top: 10px;
@@ -1116,6 +1282,1491 @@ body.bau-modern.bau-standalone {
 
 body.bau-modern .footer { display: none !important; }
 
+/* ── 13A. Compact Collapsible Student Ribbon ──────────────── */
+.bau-student-ribbon {
+  background: var(--win-bg);
+  border-top: 2px solid var(--bevel-light);
+  border-right: 2px solid var(--bevel-dark);
+  border-bottom: 2px solid var(--bevel-dark);
+  border-left: 2px solid var(--bevel-light);
+  box-shadow: inset 1px 1px 0 var(--bevel-highlight), inset -1px -1px 0 var(--bevel-shadow);
+  padding: 8px 10px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bau-ribbon-bar,
+.bau-ribbon-main,
+.bau-ribbon-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bau-ribbon-chip,
+.bau-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  background: var(--win-well);
+  border-top: 1px solid var(--bevel-shadow);
+  border-left: 1px solid var(--bevel-shadow);
+  border-right: 1px solid var(--bevel-light);
+  border-bottom: 1px solid var(--bevel-light);
+  font-size: 12px;
+  line-height: 1.35;
+  max-width: 100%;
+}
+
+.bau-ribbon-label,
+.bau-ribbon-lbl,
+.bau-ribbon-chip-label,
+.bau-chip-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.bau-ribbon-name {
+  border-inline-start: 3px solid var(--accent);
+  font-weight: 800;
+}
+
+.bau-ribbon-val,
+.bau-ribbon-value,
+.bau-chip-val,
+.bau-chip-value {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.bau-ribbon-val.bau-highlight,
+.bau-chip-val.bau-highlight {
+  color: var(--primary);
+}
+
+.bau-copy-id-btn {
+  padding: 2px 7px !important;
+  min-height: 22px !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.bau-ribbon-toggle-btn {
+  padding: 4px 12px !important;
+  min-height: 28px !important;
+  font-size: 12px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-inline-start: auto;
+  flex-shrink: 0;
+}
+
+.bau-ribbon-details {
+  display: none;
+  width: 100%;
+  flex-basis: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  background: var(--win-well-alt);
+  border-top: 2px solid var(--bevel-shadow);
+  border-left: 2px solid var(--bevel-shadow);
+  border-right: 2px solid var(--bevel-light);
+  border-bottom: 2px solid var(--bevel-light);
+  box-shadow: inset 1px 1px 0 var(--bevel-dark);
+}
+
+.bau-ribbon-details.open {
+  display: block;
+}
+
+.bau-student-ribbon + .bau-ribbon-details.open {
+  margin-top: -10px;
+  margin-bottom: 14px;
+}
+
+/* ── 13B. Dashboard KPI Strip & Controls Bar ──────────────── */
+.bau-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.bau-kpi-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.bau-kpi-card {
+  background: var(--win-well);
+  border-top: 3px solid var(--accent);
+  border-right: 2px solid var(--bevel-light);
+  border-bottom: 2px solid var(--bevel-light);
+  border-left: 2px solid var(--bevel-shadow);
+  box-shadow: inset 1px 0 0 var(--bevel-dark), inset -1px -1px 0 var(--bevel-highlight);
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.bau-plan-kpi {
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.bau-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.bau-kpi-unit {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.bau-kpi-card-ok {
+  border-top-color: var(--value-color);
+}
+
+.bau-kpi-card-danger {
+  border-top-color: var(--danger);
+}
+
+.bau-kpi-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.bau-kpi-val {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+.bau-kpi-sub,
+.bau-kpi-meta {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.bau-dash-controls,
+.bau-hybrid-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  background: var(--win-bg);
+  border-top: 2px solid var(--bevel-light);
+  border-left: 2px solid var(--bevel-light);
+  border-right: 2px solid var(--bevel-dark);
+  border-bottom: 2px solid var(--bevel-dark);
+  box-shadow: inset 1px 1px 0 var(--bevel-highlight), inset -1px -1px 0 var(--bevel-shadow);
+}
+
+.bau-global-search {
+  flex: 1 1 220px;
+  min-width: 165px;
+  max-width: 380px;
+}
+
+.bau-controls-group,
+.bau-dash-actions,
+.bau-accordion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.bau-expand-all-btn,
+.bau-collapse-all-btn {
+  padding: 4px 10px !important;
+  min-height: 28px !important;
+  font-size: 12px !important;
+  white-space: nowrap;
+}
+
+/* ── 13C. Retro Win95 SVG GPA Trend Chart ─────────────────── */
+.bau-chart-card {
+  background: var(--win-bg);
+  border-top: 2px solid var(--bevel-light);
+  border-right: 2px solid var(--bevel-dark);
+  border-bottom: 2px solid var(--bevel-dark);
+  border-left: 2px solid var(--bevel-light);
+  box-shadow: inset 1px 1px 0 var(--bevel-highlight), inset -1px -1px 0 var(--bevel-shadow);
+  padding: 3px;
+  margin-bottom: 16px;
+}
+
+.bau-chart-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bau-chart-body,
+.bau-chart-wrap,
+.bau-chart-scroll {
+  background: var(--chart-bg);
+  border-top: 2px solid var(--bevel-shadow);
+  border-left: 2px solid var(--bevel-shadow);
+  border-right: 2px solid var(--bevel-light);
+  border-bottom: 2px solid var(--bevel-light);
+  box-shadow: inset 1px 1px 0 var(--bevel-dark);
+  padding: 10px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.bau-gpa-chart {
+  display: block;
+  width: 100%;
+  min-width: 340px;
+  height: auto;
+  max-height: 260px;
+  font-family: var(--font-family);
+}
+
+.bau-gpa-chart .bau-chart-grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+}
+
+.bau-gpa-chart .bau-chart-baseline {
+  stroke: var(--chart-axis);
+  stroke-width: 1.5;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+
+.bau-gpa-chart .bau-chart-axis {
+  fill: var(--text-muted);
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bau-gpa-chart .bau-chart-bar-group {
+  cursor: default;
+}
+
+.bau-gpa-chart .bau-chart-bar {
+  fill: var(--chart-bar);
+  stroke: var(--chart-bar-stroke);
+  stroke-width: 1;
+}
+
+.bau-gpa-chart .bau-chart-bar:hover {
+  opacity: 0.85;
+}
+
+.bau-gpa-chart .bau-chart-line {
+  fill: none;
+  stroke: var(--chart-line);
+  stroke-width: 2.5;
+  stroke-linejoin: miter;
+}
+
+.bau-gpa-chart .bau-chart-dot {
+  fill: var(--chart-bg);
+  stroke: var(--chart-dot);
+  stroke-width: 2.2;
+}
+
+.bau-gpa-chart .bau-chart-val {
+  fill: var(--chart-label);
+  font-family: var(--font-family);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.bau-gpa-chart .bau-chart-cum-val {
+  fill: var(--chart-line);
+  font-family: var(--font-family);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.bau-gpa-chart .bau-chart-xlabel {
+  fill: var(--text-secondary);
+  font-family: var(--font-family);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.bau-gpa-chart .bau-chart-xlabel-yr {
+  fill: var(--text-muted);
+  font-family: var(--font-family);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.bau-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.bau-card-header .bau-chart-legend,
+.bau-chart-header .bau-chart-legend {
+  color: var(--titlebar-text);
+  padding: 0;
+}
+
+.bau-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.bau-legend-swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--bevel-dark);
+}
+
+/* ── 13D. Degree Completion Hero Gauge ────────────────────── */
+.bau-degree-hero {
+  background: var(--win-bg);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bau-degree-progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bau-degree-hero-head,
+.bau-degree-header,
+.bau-degree-progress-head,
+.bau-degree-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bau-degree-title,
+.bau-degree-label {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.bau-degree-pct,
+.bau-pct-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 10px;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: 1px solid var(--bevel-dark);
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.bau-degree-hero .bau-kpi-grid {
+  margin-bottom: 0;
+}
+
+.bau-remedial-pill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  padding: 4px 10px;
+  margin-top: 2px;
+  background: var(--badge-warn-bg);
+  color: var(--badge-warn-text);
+  border-top: 1px solid var(--bevel-shadow);
+  border-left: 1px solid var(--bevel-shadow);
+  border-right: 1px solid var(--bevel-light);
+  border-bottom: 1px solid var(--bevel-light);
+  border-inline-start: 3px solid var(--grade-honor-border);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+}
+
+/* ── 13E. Hybrid Course Views (DataGrid <-> Course Cards) ─── */
+.bau-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--win-well-alt);
+  border-top: 1px solid var(--bevel-shadow);
+  border-left: 1px solid var(--bevel-shadow);
+  border-right: 1px solid var(--bevel-light);
+  border-bottom: 1px solid var(--bevel-light);
+  flex-shrink: 0;
+}
+
+body.bau-modern button.bau-view-toggle-btn,
+.bau-view-toggle-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 11px !important;
+  min-height: 26px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+}
+
+body.bau-modern button.bau-view-toggle-btn.active,
+.bau-view-toggle-btn.active {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border-top: 2px solid var(--bevel-dark) !important;
+  border-left: 2px solid var(--bevel-dark) !important;
+  border-right: 2px solid var(--bevel-light) !important;
+  border-bottom: 2px solid var(--bevel-light) !important;
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.35) !important;
+}
+
+.bau-hybrid-view {
+  width: 100%;
+}
+
+.bau-hybrid-view.bau-view-grid .bau-course-cards {
+  display: none !important;
+}
+
+.bau-hybrid-view.bau-view-grid .bau-table-wrap {
+  display: block;
+}
+
+.bau-hybrid-view.bau-view-cards .bau-table-wrap {
+  display: none !important;
+}
+
+.bau-hybrid-view.bau-view-cards .bau-course-cards {
+  display: grid;
+}
+
+.bau-course-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.bau-course-card {
+  background: var(--win-bg);
+  border-top: 2px solid var(--bevel-light);
+  border-right: 2px solid var(--bevel-dark);
+  border-bottom: 2px solid var(--bevel-dark);
+  border-left: 2px solid var(--bevel-light);
+  box-shadow: inset 1px 1px 0 var(--bevel-highlight), inset -1px -1px 0 var(--bevel-shadow);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bau-course-card:hover {
+  background: var(--table-row-hover);
+}
+
+.bau-course-card-head,
+.bau-course-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bau-course-card-title,
+.bau-course-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.bau-course-card-meta,
+.bau-course-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.bau-meta-pill,
+.bau-meta-badge,
+.bau-course-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  background: var(--win-well);
+  color: var(--text-secondary);
+  border-top: 1px solid var(--bevel-shadow);
+  border-left: 1px solid var(--bevel-shadow);
+  border-right: 1px solid var(--bevel-light);
+  border-bottom: 1px solid var(--bevel-light);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bau-course-card-body {
+  background: var(--win-well);
+  border-top: 1px solid var(--bevel-shadow);
+  border-left: 1px solid var(--bevel-shadow);
+  border-right: 1px solid var(--bevel-light);
+  border-bottom: 1px solid var(--bevel-light);
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.bau-course-card-row,
+.bau-card-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.bau-course-card-footer,
+.bau-course-card-foot,
+.bau-course-card-notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: auto;
+}
+
+/* Color-Coded Grade Pills (Light & Dark calibrated) */
+.bau-grade-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 9px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  border: 1px solid var(--grade-neutral-border);
+  background: var(--grade-neutral-bg);
+  color: var(--grade-neutral-text);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.bau-grade-honor {
+  background: var(--grade-honor-bg);
+  color: var(--grade-honor-text);
+  border-color: var(--grade-honor-border);
+}
+
+.bau-grade-pass {
+  background: var(--grade-pass-bg);
+  color: var(--grade-pass-text);
+  border-color: var(--grade-pass-border);
+}
+
+.bau-grade-fail {
+  background: var(--grade-fail-bg);
+  color: var(--grade-fail-text);
+  border-color: var(--grade-fail-border);
+}
+
+.bau-grade-inprogress {
+  background: var(--grade-inprogress-bg);
+  color: var(--grade-inprogress-text);
+  border-color: var(--grade-inprogress-border);
+}
+
+.bau-grade-neutral {
+  background: var(--grade-neutral-bg);
+  color: var(--grade-neutral-text);
+  border-color: var(--grade-neutral-border);
+}
+
+/* ── 13F. Filter Chips & Collapsible Accordions ───────────── */
+.bau-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+body.bau-modern button.bau-pill,
+.bau-pill {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 11px !important;
+  min-height: 28px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  background: var(--win-bg) !important;
+  color: var(--text) !important;
+  border-top: 2px solid var(--bevel-light) !important;
+  border-left: 2px solid var(--bevel-light) !important;
+  border-right: 2px solid var(--bevel-dark) !important;
+  border-bottom: 2px solid var(--bevel-dark) !important;
+  box-shadow: inset 1px 1px 0 var(--bevel-highlight), inset -1px -1px 0 var(--bevel-shadow) !important;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+body.bau-modern button.bau-pill.active,
+.bau-pill.active {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border-top: 2px solid var(--bevel-dark) !important;
+  border-left: 2px solid var(--bevel-dark) !important;
+  border-right: 2px solid var(--bevel-light) !important;
+  border-bottom: 2px solid var(--bevel-light) !important;
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.35) !important;
+}
+
+.bau-accordion {
+  background: var(--win-bg);
+  border-top: 2px solid var(--bevel-light);
+  border-right: 2px solid var(--bevel-dark);
+  border-bottom: 2px solid var(--bevel-dark);
+  border-left: 2px solid var(--bevel-light);
+  box-shadow: inset 1px 1px 0 var(--bevel-highlight), inset -1px -1px 0 var(--bevel-shadow);
+  padding: 3px;
+  margin-bottom: 12px;
+}
+
+.bau-accordion-head {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  background: var(--titlebar-bg);
+  color: var(--titlebar-text);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+  border: none;
+  cursor: pointer;
+  user-select: none;
+  min-height: 36px;
+}
+
+.bau-accordion-head:hover {
+  filter: brightness(1.08);
+}
+
+.bau-accordion-title,
+.bau-acc-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--titlebar-text);
+  min-width: 0;
+}
+
+.bau-acc-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--titlebar-text);
+}
+
+.bau-accordion-stats,
+.bau-accordion-meta,
+.bau-acc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.bau-accordion-stat,
+.bau-accordion-badge,
+.bau-accordion-head .bau-acc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  background: rgba(0, 0, 0, 0.24);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.bau-accordion-head .bau-acc-pill-accent {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #FFFFFF;
+}
+
+.bau-remedial-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  background: var(--badge-warn-bg);
+  color: var(--badge-warn-text);
+  border: 1px solid var(--grade-honor-border);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bau-acc-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bau-acc-pct {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--titlebar-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bau-accordion-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--titlebar-text);
+  transition: transform 0.15s ease;
+  flex-shrink: 0;
+}
+
+.bau-accordion.collapsed .bau-accordion-chevron {
+  transform: rotate(90deg);
+}
+
+.bau-accordion-body {
+  padding: 12px;
+  background: var(--win-bg);
+}
+
+.bau-accordion.collapsed .bau-accordion-body {
+  display: none !important;
+}
+
+.bau-remarks-notice {
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  background: var(--win-well-alt);
+  border: 1px solid var(--bevel-shadow);
+  border-inline-start: 3px solid var(--primary);
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.bau-sem-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.bau-sem-footer .bau-acc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  background: var(--win-well);
+  color: var(--text);
+  border-top: 1px solid var(--bevel-shadow);
+  border-left: 1px solid var(--bevel-shadow);
+  border-right: 1px solid var(--bevel-light);
+  border-bottom: 1px solid var(--bevel-light);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bau-empty-note {
+  padding: 14px 12px;
+  text-align: center;
+  background: var(--win-well);
+  border: 1px dashed var(--border);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bau-content-animate {
+  animation: bauFadeIn 0.14s ease-out;
+}
+
+@keyframes bauFadeIn {
+  from { opacity: 0.7; }
+  to { opacity: 1; }
+}
+
+.bau-hidden {
+  display: none !important;
+}
+
+/* ── 13G. Registration Dashboard (Hours Meter, Timetable, Catalog) ─ */
+.bau-hours-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+  background: var(--win-well-alt);
+  border-top: 2px solid var(--bevel-shadow);
+  border-left: 2px solid var(--bevel-shadow);
+  border-right: 2px solid var(--bevel-light);
+  border-bottom: 2px solid var(--bevel-light);
+  box-shadow: inset 1px 1px 0 var(--bevel-dark);
+}
+
+.bau-hours-meter-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bau-hours-meter-main,
+.bau-hours-meter-info,
+.bau-hours-meter-bar {
+  flex: 1 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bau-hours-meter-stats,
+.bau-hours-meter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.bau-meter-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  background: var(--win-well);
+  color: var(--text);
+  border-top: 1px solid var(--bevel-shadow);
+  border-left: 1px solid var(--bevel-shadow);
+  border-right: 1px solid var(--bevel-light);
+  border-bottom: 1px solid var(--bevel-light);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bau-meter-current {
+  border-inline-start: 3px solid var(--primary);
+  color: var(--primary);
+}
+
+.bau-hours-meter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.bau-timetable-wrap,
+.bau-tt-section {
+  margin-bottom: 14px;
+}
+
+.bau-timetable-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bau-timetable {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.bau-timetable.bau-timetable-6,
+.bau-timetable:has(> .bau-tt-day:nth-child(6)) {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.bau-tt-day {
+  background: var(--win-well);
+  border-top: 2px solid var(--bevel-shadow);
+  border-left: 2px solid var(--bevel-shadow);
+  border-right: 2px solid var(--bevel-light);
+  border-bottom: 2px solid var(--bevel-light);
+  display: flex;
+  flex-direction: column;
+  min-height: 112px;
+  min-width: 0;
+}
+
+.bau-tt-day-head,
+.bau-tt-day-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--accent);
+  color: var(--accent-text);
+  padding: 5px 8px;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  border-bottom: 2px solid var(--bevel-dark);
+}
+
+.bau-tt-day-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 4px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.bau-tt-day-body,
+.bau-tt-slots {
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.bau-tt-empty {
+  padding: 16px 6px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: auto 0;
+}
+
+.bau-tt-slot {
+  background: var(--win-bg);
+  border-top: 2px solid var(--bevel-light);
+  border-left: 2px solid var(--bevel-light);
+  border-right: 2px solid var(--bevel-dark);
+  border-bottom: 2px solid var(--bevel-dark);
+  border-inline-start: 3px solid var(--primary);
+  box-shadow: inset 1px 1px 0 var(--bevel-highlight);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11.5px;
+  min-width: 0;
+}
+
+.bau-tt-course,
+.bau-tt-title,
+.bau-tt-slot-title {
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.bau-tt-slot-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.bau-tt-time,
+.bau-tt-slot-time {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary);
+  direction: ltr;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bau-tt-slot-sec {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  background: var(--win-well);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.bau-tt-room,
+.bau-tt-meta,
+.bau-tt-slot-room {
+  font-size: 11px;
+  color: var(--text-muted);
+  word-break: break-word;
+}
+
+body.bau-modern button.bau-catalog-card,
+.bau-catalog-card {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  text-align: right;
+  padding: 9px 12px !important;
+  min-height: 54px;
+}
+
+.bau-catalog-card:hover {
+  background: var(--table-row-hover) !important;
+}
+
+.bau-catalog-name,
+.bau-catalog-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.35;
+  min-width: 0;
+}
+
+.bau-catalog-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bau-catalog-no {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.bau-catalog-hours,
+.bau-catalog-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  background: var(--win-well);
+  color: var(--primary);
+  border: 1px solid var(--bevel-shadow);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── 13H. Portal Apps (Announcements, Services, Payment, Q&A) */
+.bau-notice-card {
+  background: var(--win-bg);
+  border-top: 2px solid var(--bevel-light);
+  border-right: 2px solid var(--bevel-dark);
+  border-bottom: 2px solid var(--bevel-dark);
+  border-left: 2px solid var(--bevel-light);
+  box-shadow: inset 1px 1px 0 var(--bevel-highlight), inset -1px -1px 0 var(--bevel-shadow);
+  padding: 3px;
+  margin-bottom: 12px;
+}
+
+.bau-notice-head,
+.bau-notice-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--notice-head-bg);
+  border-bottom: 1px solid var(--bevel-shadow);
+}
+
+.bau-notice-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.bau-notice-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.bau-notice-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.bau-notice-date {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: 1px solid var(--bevel-dark);
+  font-size: 11px;
+  font-weight: 700;
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+}
+
+.bau-notice-body {
+  padding: 12px 14px;
+  background: var(--win-well);
+  border-top: 1px solid var(--bevel-shadow);
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.8;
+  word-break: break-word;
+}
+
+.bau-services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+body.bau-modern button.bau-service-tile,
+.bau-service-tile {
+  display: flex !important;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 86px;
+  padding: 13px 14px !important;
+  text-align: right;
+  border-top: 3px solid var(--accent) !important;
+}
+
+body.bau-modern button.bau-service-tile:hover,
+.bau-service-tile:hover {
+  background: var(--table-row-hover) !important;
+}
+
+.bau-service-tile-icon,
+.bau-service-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: var(--win-well);
+  border: 1px solid var(--bevel-shadow);
+  color: var(--primary);
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.bau-service-tile-icon svg,
+.bau-service-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.bau-service-tile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+}
+
+.bau-service-tile-title,
+.bau-service-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.bau-service-tile-sub,
+.bau-service-sub,
+.bau-service-desc {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+body.bau-modern button.bau-service-tile-danger,
+.bau-service-tile-danger {
+  border-top: 3px solid var(--danger) !important;
+}
+
+.bau-service-tile-danger .bau-service-tile-icon,
+.bau-service-tile-danger .bau-service-icon,
+.bau-service-tile-danger .bau-service-tile-title,
+.bau-service-tile-danger .bau-service-title {
+  color: var(--danger) !important;
+}
+
+.bau-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+body.bau-modern button.bau-preset-btn,
+.bau-preset-btn {
+  padding: 4px 12px !important;
+  min-height: 30px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+body.bau-modern button.bau-preset-btn.active,
+.bau-preset-btn.active {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border-top: 2px solid var(--bevel-dark) !important;
+  border-left: 2px solid var(--bevel-dark) !important;
+  border-right: 2px solid var(--bevel-light) !important;
+  border-bottom: 2px solid var(--bevel-light) !important;
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.35) !important;
+}
+
+.bau-amount-lcd {
+  background: var(--lcd-bg);
+  color: var(--lcd-text);
+  border-top: 2px solid var(--bevel-dark);
+  border-left: 2px solid var(--bevel-dark);
+  border-right: 2px solid var(--bevel-light);
+  border-bottom: 2px solid var(--bevel-light);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.4);
+  padding: 12px 16px;
+  min-height: 70px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.bau-amount-lcd-label {
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--lcd-text);
+  opacity: 0.78;
+  letter-spacing: 0;
+}
+
+.bau-amount-lcd-val,
+.bau-amount-lcd #amount {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--lcd-text) !important;
+  text-shadow: var(--lcd-glow);
+  font-variant-numeric: tabular-nums;
+  min-height: 30px;
+}
+
+.bau-qa-card {
+  background: var(--win-bg);
+  border-top: 2px solid var(--bevel-light);
+  border-right: 2px solid var(--bevel-dark);
+  border-bottom: 2px solid var(--bevel-dark);
+  border-left: 2px solid var(--bevel-light);
+  box-shadow: inset 1px 1px 0 var(--bevel-highlight), inset -1px -1px 0 var(--bevel-shadow);
+  padding: 3px;
+  margin-bottom: 12px;
+}
+
+.bau-qa-q {
+  padding: 11px 14px;
+  background: var(--qa-q-bg);
+  border-bottom: 1px solid var(--bevel-shadow);
+  border-inline-start: 4px solid var(--primary);
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.7;
+  word-break: break-word;
+}
+
+.bau-qa-a {
+  padding: 11px 14px;
+  background: var(--qa-a-bg);
+  border-inline-start: 4px solid var(--value-color);
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.7;
+  word-break: break-word;
+}
+
+.bau-qa-label,
+.bau-qa-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 4px;
+  padding: 1px 7px;
+  background: var(--win-bg);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.bau-qa-body {
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--text);
+}
+
+.bau-qa-pending {
+  font-size: 12.5px;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.bau-form-section {
+  padding: 10px 12px;
+  background: var(--win-well-alt);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bau-report-link {
+  justify-content: space-between;
+}
+
+.bau-report-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.bau-report-open,
+.bau-report-action,
+.bau-report-arrow {
+  margin-inline-start: auto;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.bau-report-link:hover .bau-report-open,
+.bau-report-link:hover .bau-report-action,
+.bau-report-link:hover .bau-report-arrow {
+  color: var(--accent-text) !important;
+}
+
 /* ── 14. Responsive Breakpoints ───────────────────────────── */
 @media (max-width: 1024px) {
   .win95-desktop-os {
@@ -1129,10 +2780,10 @@ body.bau-modern .footer { display: none !important; }
   }
 
   .win95-desktop-layer.hidden {
-  display: none !important;
-}
+    display: none !important;
+  }
 
-.win95-desktop-layer {
+  .win95-desktop-layer {
     flex-direction: column;
     align-items: stretch;
   }
@@ -1143,6 +2794,12 @@ body.bau-modern .footer { display: none !important; }
   }
 
   .bau-workspace { padding: 12px; }
+
+  .bau-timetable,
+  .bau-timetable.bau-timetable-6,
+  .bau-timetable:has(> .bau-tt-day:nth-child(6)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 640px) {
@@ -1152,8 +2809,68 @@ body.bau-modern .footer { display: none !important; }
   .bau-info-grid,
   .bau-info-grid.bau-info-compact,
   .bau-form-2col,
-  .bau-courses-grid {
+  .bau-courses-grid,
+  .bau-course-cards,
+  .bau-services-grid {
     grid-template-columns: 1fr;
+  }
+
+  .bau-kpi-grid,
+  .bau-kpi-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .bau-kpi-grid-3 > .bau-kpi-card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .bau-kpi-val {
+    font-size: 18px;
+  }
+
+  .bau-remedial-pill {
+    width: 100%;
+    justify-content: space-between;
+    font-size: 11.5px;
+  }
+
+  .bau-timetable,
+  .bau-timetable.bau-timetable-6,
+  .bau-timetable:has(> .bau-tt-day:nth-child(6)) {
+    grid-template-columns: 1fr;
+  }
+
+  .bau-dash-controls,
+  .bau-hybrid-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bau-global-search,
+  .bau-marks-filter,
+  .bau-courses-filter {
+    max-width: none;
+    width: 100%;
+  }
+
+  .bau-student-ribbon {
+    padding: 8px;
+  }
+
+  .bau-ribbon-toggle-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .bau-hours-meter {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bau-hours-meter-actions button,
+  .bau-hours-meter-actions input[type="button"] {
+    width: 100% !important;
   }
 
   .bau-login-row {
@@ -1212,6 +2929,58 @@ body.bau-modern .footer { display: none !important; }
     font-size: 11px;
     text-align: right;
   }
+
+  .bau-accordion-head {
+    padding: 7px 9px;
+  }
+
+  .bau-remedial-badge {
+    font-size: 10px;
+    padding: 1px 6px;
+  }
+
+  .bau-accordion-body {
+    padding: 9px;
+  }
+
+  .bau-amount-lcd {
+    font-size: 20px;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .bau-workspace {
+    padding: 8px;
+  }
+
+  .bau-kpi-grid,
+  .bau-kpi-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .bau-kpi-grid-3 > .bau-kpi-card:last-child {
+    grid-column: auto;
+  }
+
+  .bau-ribbon-chip,
+  .bau-chip {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .bau-view-toggle {
+    width: 100%;
+  }
+
+  body.bau-modern button.bau-view-toggle-btn,
+  .bau-view-toggle-btn {
+    flex: 1;
+  }
+
+  .bau-preset-row .bau-preset-btn {
+    flex: 1 1 calc(33% - 6px);
+  }
 }
 
 /* ── 15. Print Styles ─────────────────────────────────────── */
@@ -1223,6 +2992,11 @@ body.bau-modern .footer { display: none !important; }
   .win95-taskbar,
   .win95-start-menu,
   .bau-table-toolbar,
+  .bau-dash-controls,
+  .bau-hybrid-toolbar,
+  .bau-view-toggle,
+  .bau-filter-pills,
+  .bau-ribbon-toggle-btn,
   .bau-copy-id-btn {
     display: none !important;
   }
@@ -1231,10 +3005,20 @@ body.bau-modern .footer { display: none !important; }
   .win95-app-window,
   .bau-workspace,
   .bau-card,
+  .bau-accordion,
+  .bau-chart-card,
+  .bau-notice-card,
+  .bau-qa-card,
+  .bau-student-ribbon,
   body.bau-modern .info {
     border: 1px solid #999 !important;
     box-shadow: none !important;
     background: #FFFFFF !important;
     color: #000000 !important;
+  }
+
+  .bau-table-wrap {
+    max-height: none !important;
+    overflow: visible !important;
   }
 }

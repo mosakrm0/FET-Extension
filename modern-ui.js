@@ -1,11 +1,12 @@
 /* ============================================================
-   FET Portal 95 — Win95 Remastered Interactive Desktop OS
-   MAIN-world UI Engine:
+   BAU Portal 95 — Win95 Remastered Interactive Desktop OS Core
+   MAIN-world Shell & Shared BAU95 UI Runtime:
    - Interactive Win95 Desktop + Shortcut Icons + Student Widget
    - Single Active Tabbed App Window (Minimize / Maximize / Restore)
-   - Authentic Win95 Start Menu ("FET 95" vertical banner)
+   - Authentic Win95 Start Menu ("BAU 95" vertical banner)
    - Win95 Network Logon Dialog (zero icon overlap, real error check)
-   - Full legacy portal function overrides & IDs preserved
+   - Null-safe legacy sendRMIRequest patch
+   - Shared window.BAU95 namespace for modular App Dashboards
    ============================================================ */
 (function () {
   'use strict';
@@ -45,6 +46,21 @@
 
   function _val(v) {
     return v == null ? '' : String(v);
+  }
+
+  let _decodeEl = null;
+  function _decode(str) {
+    let s = _val(str);
+    if (s.indexOf('&') === -1 && s.indexOf('<') === -1) return s.replace(/\u00A0/g, ' ');
+    if (!_decodeEl) _decodeEl = document.createElement('div');
+    for (let pass = 0; pass < 2; pass++) {
+      _decodeEl.innerHTML = s;
+      const next = _decodeEl.textContent || '';
+      if (next === s) break;
+      s = next;
+      if (s.indexOf('&') === -1 && s.indexOf('<') === -1) break;
+    }
+    return s.replace(/\u00A0/g, ' ');
   }
 
   function _getTheme() {
@@ -437,11 +453,13 @@
     try {
       if (typeof window.getStudent === 'function') {
         const s = window.getStudent();
-        wb.innerHTML =
-          '<div class="win95-widget-row"><span>الاسم:</span><strong>' + _val(s.arabicName) + '</strong></div>' +
-          '<div class="win95-widget-row"><span>الرقم:</span><strong>' + _val(s.id) + '</strong></div>' +
-          '<div class="win95-widget-row"><span>الحالة:</span><strong>' + _val(s.statusDesc) + '</strong></div>' +
-          '<div class="win95-widget-row"><span>المالية:</span><strong>' + _val(s.financial) + '</strong></div>';
+        if (s) {
+          wb.innerHTML =
+            '<div class="win95-widget-row"><span>الاسم:</span><strong>' + _val(s.arabicName) + '</strong></div>' +
+            '<div class="win95-widget-row"><span>الرقم:</span><strong>' + _val(s.id) + '</strong></div>' +
+            '<div class="win95-widget-row"><span>الحالة:</span><strong>' + _val(s.statusDesc) + '</strong></div>' +
+            '<div class="win95-widget-row"><span>المالية:</span><strong>' + _val(s.financial) + '</strong></div>';
+        }
       }
     } catch (e) {}
   }
@@ -449,7 +467,562 @@
   _startClock('bauClock');
 
   /* ══════════════════════════════════════════════════════════
-     OVERRIDE ALL RENDERING FUNCTIONS
+     SHARED BAU95 NAMESPACE & HYBRID VIEW ENGINE
+     ══════════════════════════════════════════════════════════ */
+
+  function getViewMode() {
+    try {
+      const saved = localStorage.getItem('bau-view-mode');
+      if (saved === 'cards' || saved === 'grid') return saved;
+    } catch (e) {}
+    return (window.innerWidth && window.innerWidth <= 640) ? 'cards' : 'grid';
+  }
+
+  function setViewMode(mode) {
+    const m = mode === 'cards' ? 'cards' : 'grid';
+    try { localStorage.setItem('bau-view-mode', m); } catch (e) {}
+    const views = document.querySelectorAll('.bau-hybrid-view');
+    for (let i = 0; i < views.length; i++) {
+      views[i].classList.toggle('bau-view-cards', m === 'cards');
+      views[i].classList.toggle('bau-view-grid', m === 'grid');
+    }
+    const btns = document.querySelectorAll('.bau-view-toggle-btn[data-view-mode]');
+    for (let i = 0; i < btns.length; i++) {
+      const isActive = btns[i].getAttribute('data-view-mode') === m;
+      btns[i].classList.toggle('active', isActive);
+      btns[i].setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    }
+  }
+
+  function renderViewToggle() {
+    const mode = getViewMode();
+    return '<div class="bau-view-toggle" role="group" aria-label="تبديل طريقة العرض">' +
+      '<button type="button" class="bau-view-toggle-btn' + (mode === 'grid' ? ' active' : '') + '" data-view-mode="grid" aria-pressed="' + (mode === 'grid' ? 'true' : 'false') + '">جدول</button>' +
+      '<button type="button" class="bau-view-toggle-btn' + (mode === 'cards' ? ' active' : '') + '" data-view-mode="cards" aria-pressed="' + (mode === 'cards' ? 'true' : 'false') + '">بطاقات</button>' +
+      '</div>';
+  }
+
+  function gradeInfo(result, status) {
+    const resRaw = _decode(result).trim();
+    const stRaw = _decode(status).trim();
+    const resClean = resRaw.replace(/^[\s(\[\u200E\u200F]+|[\s)\]\u200E\u200F]+$/g, '').trim();
+    const resUp = resClean.replace(/\s+/g, '').toUpperCase();
+    const combined = (resRaw + ' ' + stRaw).trim();
+    const combinedUp = combined.toUpperCase();
+
+    if (!resClean && !stRaw) {
+      return { cls: 'inprogress', filterKey: 'pending' };
+    }
+    if (
+      combined.indexOf('مسجل') > -1 ||
+      combined.indexOf('غير مكتمل') > -1 ||
+      combined.indexOf('قيد الدراسة') > -1 ||
+      resUp === 'I' || resUp === 'IP' || resUp === 'INC'
+    ) {
+      return { cls: 'inprogress', filterKey: 'pending' };
+    }
+
+    if (
+      resUp === 'F' || resUp === 'FA' || resUp === 'W' || resUp === 'WF' || resUp === 'DN' || resUp === 'FAIL' ||
+      combined.indexOf('راسب') > -1 ||
+      combined.indexOf('محروم') > -1 ||
+      combined.indexOf('منسحب') > -1 ||
+      combined.indexOf('غير ناجح') > -1
+    ) {
+      return { cls: 'fail', filterKey: 'fail' };
+    }
+
+    if (resClean !== '' && /^-?\d+(\.\d+)?$/.test(resClean)) {
+      const num = parseFloat(resClean);
+      if (num >= 90) return { cls: 'honor', filterKey: 'pass' };
+      if (num >= 50) return { cls: 'pass', filterKey: 'pass' };
+      return { cls: 'fail', filterKey: 'fail' };
+    }
+
+    if (/^A[+-]?$/.test(resUp)) {
+      return { cls: 'honor', filterKey: 'pass' };
+    }
+    if (/^[BCD][+-]?$/.test(resUp) || resUp === 'P' || resUp === 'PASS') {
+      return { cls: 'pass', filterKey: 'pass' };
+    }
+
+    if (
+      combined.indexOf('ناجح') > -1 ||
+      combined.indexOf('معادل') > -1 ||
+      combined.indexOf('معفى') > -1 ||
+      combined.indexOf('مجتاز') > -1 ||
+      combinedUp.indexOf('EXEMPT') > -1
+    ) {
+      return { cls: 'pass', filterKey: 'pass' };
+    }
+
+    if (!resClean || resClean === '-' || resClean === '—') {
+      return { cls: 'inprogress', filterKey: 'pending' };
+    }
+
+    return { cls: 'neutral', filterKey: 'pending' };
+  }
+
+  function renderStudentRibbon(extraChipsHTML) {
+    try {
+      const s = typeof window.getStudent === 'function' ? (window.getStudent() || {}) : {};
+      let can = false;
+      try {
+        can = typeof window.canChangeEnglishName === 'function' ? Boolean(window.canChangeEnglishName()) : false;
+      } catch (e) {}
+
+      return '<div class="bau-student-ribbon">' +
+        '<div class="bau-ribbon-bar">' +
+        '<div class="bau-ribbon-chips">' +
+        '<div class="bau-ribbon-chip bau-ribbon-name"><span class="bau-ribbon-lbl">الطالب:</span><strong>' + _val(s.arabicName) + '</strong></div>' +
+        '<div class="bau-ribbon-chip"><span class="bau-ribbon-lbl">الرقم:</span><strong id="bauStudentIdVal">' + _val(s.id) + '</strong>' +
+        '<button type="button" class="bau-btn-sm bau-copy-id-btn" data-copy-id="' + _esc(_val(s.id)) + '">نسخ</button></div>' +
+        '<div class="bau-ribbon-chip"><span class="bau-ribbon-lbl">الحالة:</span><strong>' + _val(s.statusDesc) + '</strong></div>' +
+        '<div class="bau-ribbon-chip"><span class="bau-ribbon-lbl">المالية:</span><strong>' + _val(s.financial) + '</strong></div>' +
+        _val(extraChipsHTML) +
+        '</div>' +
+        '<button type="button" class="bau-btn-sm bau-ribbon-toggle-btn" aria-expanded="false">التفاصيل ▾</button>' +
+        '</div>' +
+        '<div class="bau-ribbon-details">' +
+        '<div class="bau-info-grid bau-info-compact">' +
+        '<div class="bau-info-item" id="english_name_section"><span class="bau-info-label">الاسم بالانجليزية</span><span class="bau-info-value">' + _val(s.englishName) + '</span>' + (can ? '<input type="button" class="bau-btn-sm" id="ch1" value="تغيير" onclick="doChangeName();">' : '') + '</div>' +
+        '<div class="bau-info-item" id="english_place_section"><span class="bau-info-label">مكان الولادة بالانجليزية</span><span class="bau-info-value">' + _val(s.englishBornName) + '</span>' + (can ? '<input type="button" class="bau-btn-sm" id="ch2" value="تغيير" onclick="doChangeEnglishBornPlace();">' : '') + '</div>' +
+        '<div class="bau-info-item" id="arabic_place_section"><span class="bau-info-label">مكان الولادة بالعربية</span><span class="bau-info-value" id="arb_born_val">' + _val(s.arabicBornName) + '</span>' + (can ? '<input type="button" class="bau-btn-sm" id="ch3" value="تغيير" onclick="doChangeArabicBornPlace();">' : '') + '</div>' +
+        '<div class="bau-info-item" id="national_no_section"><span class="bau-info-label">الرقم الوطني</span><span class="bau-info-value">' + _val(s.nationalNo) + '</span>' + (can ? '<input type="button" class="bau-btn-sm" id="ch4" value="تغيير" onclick="doChangeNationalNo();">' : '') + '</div>' +
+        '<div class="bau-info-item"><span class="bau-info-label">حالة التسجيل</span><span class="bau-info-value">' + _val(s.regStatus) + '</span></div>' +
+        (can ? '<div class="bau-info-item bau-info-full" id="button_section"><span class="bau-info-label">أقر بأن جميع المعلومات صحيحة</span><input type="button" class="bau-btn-primary" id="ch5" value="اعتماد" onclick="doConfirmInfo();"></div>' : '') +
+        '</div>' +
+        '</div>' +
+        '</div>';
+    } catch (e) {
+      return _errorCard('معلومات الطالب');
+    }
+  }
+
+  function renderHybridMarks(marks, opts) {
+    const list = Array.isArray(marks) ? marks : [];
+    const options = opts || {};
+    const showSearch = options.showSearch !== undefined ? Boolean(options.showSearch) : true;
+    const showStatusPills = Boolean(options.showStatusPills);
+    const showToggle = options.showToggle !== undefined ? Boolean(options.showToggle) : (showSearch || showStatusPills);
+    const categoryCompleted = Boolean(options.categoryCompleted);
+    const idPrefix = _val(options.idPrefix);
+
+    const viewCls = getViewMode() === 'cards' ? 'bau-view-cards' : 'bau-view-grid';
+    const idAttr = idPrefix ? ' id="' + _esc(idPrefix) + 'hybrid"' : '';
+
+    if (list.length === 0) {
+      return '<div' + idAttr + ' class="bau-hybrid-view ' + viewCls + '"><div class="bau-error-state"><p>لا توجد مواد لعرضها</p></div></div>';
+    }
+
+    let toolbarHTML = '';
+    if (showSearch || showStatusPills || showToggle) {
+      toolbarHTML = '<div class="bau-hybrid-toolbar">' +
+        (showSearch ? '<input type="text" class="bau-input bau-marks-filter" placeholder="بحث سريع برقم المادة أو اسمها...">' : '') +
+        (showStatusPills
+          ? '<div class="bau-filter-pills" role="group" aria-label="تصفية حسب النتيجة">' +
+            '<button type="button" class="bau-pill active" data-filter="all">الكل</button>' +
+            '<button type="button" class="bau-pill" data-filter="pass">ناجح</button>' +
+            '<button type="button" class="bau-pill" data-filter="pending">غير مكتمل</button>' +
+            (categoryCompleted ? '<button type="button" class="bau-pill" data-filter="optional">اختياري</button>' : '') +
+            '<button type="button" class="bau-pill" data-filter="fail">راسب</button>' +
+            '</div>'
+          : '') +
+        (showToggle ? renderViewToggle() : '') +
+        '</div>';
+    }
+
+    let rowsHTML = '';
+    let cardsHTML = '';
+    for (let i = 0; i < list.length; i++) {
+      const m = list[i] || {};
+      const idStr = _val(m.id);
+      const nameStr = _val(m.name);
+      const hrsStr = _val(m.hours);
+      const resStr = _val(m.result).trim();
+      const stStr = _val(m.status).trim();
+      const resDecoded = _decode(resStr).trim();
+      const stDecoded = _decode(stStr).trim();
+      const info = gradeInfo(resStr, stStr);
+      const isOptional = categoryCompleted && info.filterKey === 'pending';
+      const effFilterKey = isOptional ? 'optional' : info.filterKey;
+      const effCls = isOptional ? 'neutral' : info.cls;
+      const resDisplay = resDecoded ? resStr : (isOptional ? 'اختياري' : '—');
+      const searchAttr = _esc((_decode(idStr) + ' ' + _decode(nameStr) + ' ' + _decode(hrsStr) + ' ' + resDecoded + ' ' + stDecoded + (isOptional ? ' اختياري' : '')).toLowerCase());
+      const pillHTML = '<span class="bau-grade-pill bau-grade-' + effCls + '"' + (resDecoded ? ' dir="ltr"' : '') + '>' + resDisplay + '</span>';
+
+      rowsHTML += '<tr data-status="' + effFilterKey + '" data-search="' + searchAttr + '">' +
+        '<td data-label="رقم المادة">' + idStr + '</td>' +
+        '<td data-label="اسم المادة">' + nameStr + '</td>' +
+        '<td data-label="الساعات" class="center">' + hrsStr + '</td>' +
+        '<td data-label="النتيجة" class="center">' + pillHTML + '</td>' +
+        '<td data-label="ملاحظات">' + stStr + '</td>' +
+        '</tr>';
+
+      cardsHTML += '<div class="bau-course-card" data-status="' + effFilterKey + '" data-search="' + searchAttr + '">' +
+        '<div class="bau-course-card-head">' +
+        '<div class="bau-course-card-title">' + nameStr + '</div>' +
+        pillHTML +
+        '</div>' +
+        '<div class="bau-course-card-meta">' +
+        '<span class="bau-meta-badge" dir="ltr">' + idStr + '</span>' +
+        '<span class="bau-meta-badge">' + hrsStr + ' ساعات</span>' +
+        '</div>' +
+        (stDecoded ? '<div class="bau-course-card-notes">' + stStr + '</div>' : '') +
+        '</div>';
+    }
+
+    const tableHTML = '<div class="bau-table-wrap"><table class="bau-table">' +
+      '<thead><tr>' +
+      '<th data-sort-col="0">رقم المادة</th>' +
+      '<th data-sort-col="1">اسم المادة</th>' +
+      '<th data-sort-col="2">الساعات</th>' +
+      '<th data-sort-col="3">النتيجة</th>' +
+      '<th data-sort-col="4">ملاحظات</th>' +
+      '</tr></thead>' +
+      '<tbody>' + rowsHTML + '</tbody></table></div>';
+
+    const gridCardsHTML = '<div class="bau-course-cards">' + cardsHTML + '</div>';
+
+    return '<div' + idAttr + ' class="bau-hybrid-view ' + viewCls + '">' +
+      toolbarHTML +
+      tableHTML +
+      gridCardsHTML +
+      '</div>';
+  }
+
+  function _applyScopedFilter(scope) {
+    if (!scope) return;
+    const searchEl = scope.querySelector('.bau-global-search') || scope.querySelector('.bau-marks-filter');
+    const q = searchEl ? (searchEl.value || '').trim().toLowerCase() : '';
+    const activePill = scope.querySelector('.bau-filter-pills .bau-pill.active');
+    const status = activePill ? (activePill.getAttribute('data-filter') || 'all').toLowerCase() : 'all';
+    const isFiltering = Boolean(q || (status && status !== 'all'));
+
+    const rows = scope.querySelectorAll('.bau-hybrid-view tbody tr, .bau-marks-section tbody tr');
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      const itemStatus = (row.getAttribute('data-status') || '').toLowerCase();
+      const itemSearch = (row.getAttribute('data-search') || row.textContent || '').toLowerCase();
+      const matchQ = !q || itemSearch.indexOf(q) > -1;
+      const matchS = !status || status === 'all' || itemStatus === status;
+      row.style.display = (matchQ && matchS) ? '' : 'none';
+    }
+
+    const cards = scope.querySelectorAll('.bau-hybrid-view .bau-course-card');
+    for (let i = 0; i < cards.length; i++) {
+      const card = cards[i];
+      const itemStatus = (card.getAttribute('data-status') || '').toLowerCase();
+      const itemSearch = (card.getAttribute('data-search') || card.textContent || '').toLowerCase();
+      const matchQ = !q || itemSearch.indexOf(q) > -1;
+      const matchS = !status || status === 'all' || itemStatus === status;
+      card.style.display = (matchQ && matchS) ? '' : 'none';
+    }
+
+    // Hide empty accordions & auto-expand matching accordions during global filtering
+    const accordions = scope.querySelectorAll('.bau-accordion');
+    for (let a = 0; a < accordions.length; a++) {
+      const acc = accordions[a];
+      const hasHybrid = acc.querySelector('.bau-hybrid-view');
+      if (!hasHybrid) continue;
+
+      if (!isFiltering) {
+        acc.style.display = '';
+        if (acc.dataset.bauWasCollapsed === '1') {
+          acc.classList.add('collapsed');
+          const head = acc.querySelector('.bau-accordion-head');
+          if (head) head.setAttribute('aria-expanded', 'false');
+        }
+        delete acc.dataset.bauWasCollapsed;
+        continue;
+      }
+
+      const accRows = acc.querySelectorAll('.bau-hybrid-view tbody tr');
+      const accCards = acc.querySelectorAll('.bau-hybrid-view .bau-course-card');
+      const items = accRows.length > 0 ? accRows : accCards;
+      let visibleCount = 0;
+      for (let k = 0; k < items.length; k++) {
+        if (items[k].style.display !== 'none') visibleCount++;
+      }
+
+      if (visibleCount === 0) {
+        acc.style.display = 'none';
+      } else {
+        acc.style.display = '';
+        if (acc.dataset.bauWasCollapsed === undefined) {
+          acc.dataset.bauWasCollapsed = acc.classList.contains('collapsed') ? '1' : '0';
+        }
+        acc.classList.remove('collapsed');
+        const head = acc.querySelector('.bau-accordion-head');
+        if (head) head.setAttribute('aria-expanded', 'true');
+      }
+    }
+  }
+
+  function _copyToClipboard(text, btn) {
+    function markCopied() {
+      btn.textContent = 'تم النسخ';
+      setTimeout(function () { btn.textContent = 'نسخ'; }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+        _fallbackCopy(text, markCopied);
+      });
+    } else {
+      _fallbackCopy(text, markCopied);
+    }
+  }
+
+  function _fallbackCopy(text, onDone) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (onDone) onDone();
+    } catch (e) {}
+  }
+
+  function bindInteractive(root) {
+    const container = root || document.getElementById('workspace') || document;
+    if (!container || !container.querySelectorAll) return;
+
+    // Ensure every .bau-hybrid-view reflects current mode
+    const curMode = getViewMode();
+    const hybrids = container.querySelectorAll('.bau-hybrid-view');
+    for (let i = 0; i < hybrids.length; i++) {
+      if (!hybrids[i].classList.contains('bau-view-cards') && !hybrids[i].classList.contains('bau-view-grid')) {
+        hybrids[i].classList.add(curMode === 'cards' ? 'bau-view-cards' : 'bau-view-grid');
+      }
+    }
+
+    // 1. View mode segmented toggle buttons
+    const viewBtns = container.querySelectorAll('.bau-view-toggle-btn[data-view-mode]');
+    for (let i = 0; i < viewBtns.length; i++) {
+      if (viewBtns[i].dataset.bauBound) continue;
+      viewBtns[i].dataset.bauBound = '1';
+      viewBtns[i].addEventListener('click', function () {
+        setViewMode(this.getAttribute('data-view-mode'));
+      });
+    }
+
+    // 2. Local marks search & global dashboard search
+    const searchInputs = container.querySelectorAll('.bau-marks-filter, .bau-global-search');
+    for (let i = 0; i < searchInputs.length; i++) {
+      if (searchInputs[i].dataset.bauBound) continue;
+      searchInputs[i].dataset.bauBound = '1';
+      searchInputs[i].addEventListener('input', function () {
+        const isGlobal = this.classList.contains('bau-global-search');
+        const scope = isGlobal
+          ? (document.getElementById('workspace') || container)
+          : (this.closest('.bau-hybrid-view') || this.closest('.bau-marks-section') || this.closest('.bau-card') || container);
+        _applyScopedFilter(scope);
+      });
+    }
+
+    // 3. Status filter pills
+    const pills = container.querySelectorAll('.bau-filter-pills .bau-pill');
+    for (let i = 0; i < pills.length; i++) {
+      if (pills[i].dataset.bauBound) continue;
+      pills[i].dataset.bauBound = '1';
+      pills[i].addEventListener('click', function () {
+        const group = this.closest('.bau-filter-pills');
+        if (group) {
+          const siblings = group.querySelectorAll('.bau-pill');
+          for (let j = 0; j < siblings.length; j++) siblings[j].classList.remove('active');
+        }
+        this.classList.add('active');
+
+        const hybrid = group ? group.closest('.bau-hybrid-view') : null;
+        const dashControls = group ? group.closest('.bau-dash-controls') : null;
+        const scope = hybrid
+          ? hybrid
+          : (dashControls
+            ? (document.getElementById('workspace') || container)
+            : ((group && group.closest('.bau-card')) || document.getElementById('workspace') || container));
+        _applyScopedFilter(scope);
+      });
+    }
+
+    // 4. Sortable DataGrid headers (numeric-aware ascending/descending)
+    const sortHeaders = container.querySelectorAll('th[data-sort-col]');
+    for (let i = 0; i < sortHeaders.length; i++) {
+      if (sortHeaders[i].dataset.bauBound) continue;
+      sortHeaders[i].dataset.bauBound = '1';
+      sortHeaders[i].addEventListener('click', function () {
+        const colIdx = parseInt(this.getAttribute('data-sort-col'), 10);
+        if (isNaN(colIdx)) return;
+        const table = this.closest('table');
+        const tbody = table ? table.querySelector('tbody') : null;
+        if (!tbody) return;
+
+        const dir = this.classList.contains('sort-asc') ? 'desc' : 'asc';
+        const allTh = table.querySelectorAll('thead th[data-sort-col]');
+        for (let h = 0; h < allTh.length; h++) {
+          allTh[h].classList.remove('sort-asc', 'sort-desc');
+        }
+        this.classList.add(dir === 'asc' ? 'sort-asc' : 'sort-desc');
+
+        const rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+        rows.sort(function (a, b) {
+          const aCell = a.children[colIdx];
+          const bCell = b.children[colIdx];
+          const aText = aCell ? (aCell.textContent || '').trim() : '';
+          const bText = bCell ? (bCell.textContent || '').trim() : '';
+          const numRe = /^-?\d+(\.\d+)?$/;
+          let cmp = 0;
+          if (numRe.test(aText) && numRe.test(bText)) {
+            cmp = parseFloat(aText) - parseFloat(bText);
+          } else {
+            cmp = aText.localeCompare(bText, 'ar', { numeric: true, sensitivity: 'base' });
+          }
+          return dir === 'asc' ? cmp : -cmp;
+        });
+
+        for (let r = 0; r < rows.length; r++) {
+          tbody.appendChild(rows[r]);
+        }
+      });
+    }
+
+    // 5. Collapsible accordions
+    const accHeads = container.querySelectorAll('.bau-accordion-head');
+    for (let i = 0; i < accHeads.length; i++) {
+      if (accHeads[i].dataset.bauBound) continue;
+      accHeads[i].dataset.bauBound = '1';
+      accHeads[i].addEventListener('click', function (e) {
+        if (e.target !== this && e.target.closest('a, input, select')) return;
+        const acc = this.closest('.bau-accordion');
+        if (!acc) return;
+        const collapsed = acc.classList.toggle('collapsed');
+        this.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      });
+      accHeads[i].addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if (e.target !== this && e.target.closest('a, input, select, button')) return;
+        e.preventDefault();
+        const acc = this.closest('.bau-accordion');
+        if (!acc) return;
+        const collapsed = acc.classList.toggle('collapsed');
+        this.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      });
+    }
+
+    // 6. Expand All / Collapse All buttons
+    const expandBtns = container.querySelectorAll('.bau-expand-all-btn');
+    for (let i = 0; i < expandBtns.length; i++) {
+      if (expandBtns[i].dataset.bauBound) continue;
+      expandBtns[i].dataset.bauBound = '1';
+      expandBtns[i].addEventListener('click', function () {
+        const ws = document.getElementById('workspace') || container;
+        const accs = ws.querySelectorAll('.bau-accordion');
+        for (let a = 0; a < accs.length; a++) {
+          accs[a].classList.remove('collapsed');
+          const head = accs[a].querySelector('.bau-accordion-head');
+          if (head) head.setAttribute('aria-expanded', 'true');
+        }
+      });
+    }
+
+    const collapseBtns = container.querySelectorAll('.bau-collapse-all-btn');
+    for (let i = 0; i < collapseBtns.length; i++) {
+      if (collapseBtns[i].dataset.bauBound) continue;
+      collapseBtns[i].dataset.bauBound = '1';
+      collapseBtns[i].addEventListener('click', function () {
+        const ws = document.getElementById('workspace') || container;
+        const accs = ws.querySelectorAll('.bau-accordion');
+        for (let a = 0; a < accs.length; a++) {
+          accs[a].classList.add('collapsed');
+          const head = accs[a].querySelector('.bau-accordion-head');
+          if (head) head.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    // 7. Student ribbon collapsible details toggle
+    const ribbonBtns = container.querySelectorAll('.bau-ribbon-toggle-btn');
+    for (let i = 0; i < ribbonBtns.length; i++) {
+      if (ribbonBtns[i].dataset.bauBound) continue;
+      ribbonBtns[i].dataset.bauBound = '1';
+      ribbonBtns[i].addEventListener('click', function () {
+        const ribbon = this.closest('.bau-student-ribbon');
+        const details = ribbon ? ribbon.querySelector('.bau-ribbon-details') : this.nextElementSibling;
+        if (!details) return;
+        const isOpen = details.classList.toggle('open');
+        this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        this.textContent = isOpen ? 'التفاصيل ▴' : 'التفاصيل ▾';
+      });
+    }
+
+    // 8. Copy Student ID button
+    const copyBtns = container.querySelectorAll('.bau-copy-id-btn');
+    for (let i = 0; i < copyBtns.length; i++) {
+      if (copyBtns[i].dataset.bauBound) continue;
+      copyBtns[i].dataset.bauBound = '1';
+      copyBtns[i].addEventListener('click', function () {
+        const idEl = document.getElementById('bauStudentIdVal');
+        const val = this.getAttribute('data-copy-id') || (idEl ? (idEl.textContent || '').trim() : '');
+        if (val) _copyToClipboard(val, this);
+      });
+    }
+
+    // 9. Registration courses catalog filter
+    const courseFilters = container.querySelectorAll('.bau-courses-filter');
+    for (let i = 0; i < courseFilters.length; i++) {
+      if (courseFilters[i].dataset.bauBound) continue;
+      courseFilters[i].dataset.bauBound = '1';
+      courseFilters[i].addEventListener('input', function () {
+        const q = (this.value || '').trim().toLowerCase();
+        const scope = this.closest('.bau-card-body') || this.closest('.bau-card') || container;
+        const items = scope.querySelectorAll('.bau-course-btn, .bau-catalog-card');
+        for (let b = 0; b < items.length; b++) {
+          const text = (items[b].getAttribute('data-search') || items[b].textContent || '').toLowerCase();
+          items[b].style.display = (!q || text.indexOf(q) > -1) ? '' : 'none';
+        }
+      });
+    }
+
+    // 10. Payment quick hour preset buttons
+    const presetBtns = container.querySelectorAll('.bau-preset-btn');
+    for (let i = 0; i < presetBtns.length; i++) {
+      if (presetBtns[i].dataset.bauBound) continue;
+      presetBtns[i].dataset.bauBound = '1';
+      presetBtns[i].addEventListener('click', function () {
+        const hrs = this.getAttribute('data-hours') || '';
+        const hoursInput = document.getElementById('hours');
+        if (hoursInput) {
+          hoursInput.value = hrs;
+          hoursInput.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        const row = this.closest('.bau-preset-row') || container;
+        const siblings = row.querySelectorAll('.bau-preset-btn');
+        for (let s = 0; s < siblings.length; s++) siblings[s].classList.remove('active');
+        this.classList.add('active');
+      });
+    }
+  }
+
+  /* Expose shared global BAU95 namespace */
+  window.BAU95 = {
+    esc: _esc,
+    val: _val,
+    IC: IC,
+    errorCard: _errorCard,
+    getViewMode: getViewMode,
+    setViewMode: setViewMode,
+    renderViewToggle: renderViewToggle,
+    gradeInfo: gradeInfo,
+    renderStudentRibbon: renderStudentRibbon,
+    renderHybridMarks: renderHybridMarks,
+    bindInteractive: bindInteractive
+  };
+
+  /* ══════════════════════════════════════════════════════════
+     CORE LEGACY OVERRIDES
      ══════════════════════════════════════════════════════════ */
 
   /* Patch legacy sendRMIRequest so void/null RMI responses don't throw */
@@ -486,48 +1059,12 @@
       '</div>';
   };
 
-  function _bindFilters(root) {
-    if (!root) return;
-    const filters = root.querySelectorAll('.bau-marks-filter');
-    for (let i = 0; i < filters.length; i++) {
-      if (filters[i].dataset.bound) continue;
-      filters[i].dataset.bound = '1';
-      filters[i].addEventListener('input', function () {
-        const q = (this.value || '').trim().toLowerCase();
-        const wrap = this.closest('.bau-marks-section');
-        if (!wrap) return;
-        const rows = wrap.querySelectorAll('tbody tr');
-        for (let r = 0; r < rows.length; r++) {
-          const text = (rows[r].textContent || '').toLowerCase();
-          rows[r].style.display = (!q || text.indexOf(q) > -1) ? '' : 'none';
-        }
-      });
-    }
-
-    const courseFilters = root.querySelectorAll('.bau-courses-filter');
-    for (let i = 0; i < courseFilters.length; i++) {
-      if (courseFilters[i].dataset.bound) continue;
-      courseFilters[i].dataset.bound = '1';
-      courseFilters[i].addEventListener('input', function () {
-        const q = (this.value || '').trim().toLowerCase();
-        const body = this.closest('.bau-card-body');
-        const grid = body ? body.querySelector('.bau-courses-grid') : null;
-        if (!grid) return;
-        const btns = grid.querySelectorAll('.bau-course-btn');
-        for (let b = 0; b < btns.length; b++) {
-          const text = (btns[b].textContent || '').toLowerCase();
-          btns[b].style.display = (!q || text.indexOf(q) > -1) ? '' : 'none';
-        }
-      });
-    }
-  }
-
   window.setWorkspaceContent = function (content) {
     const ws = document.getElementById('workspace');
     if (!ws) return;
     ws.innerHTML = '<div class="bau-content-animate">' + _val(content) + '</div>';
     try { ws.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { ws.scrollTop = 0; }
-    _bindFilters(ws);
+    window.BAU95.bindInteractive(ws);
     _refreshDesktopWidget();
   };
 
@@ -540,7 +1077,7 @@
       if (el) el.innerHTML = content;
     }
     const target = document.getElementById(tagId);
-    if (target) _bindFilters(target);
+    if (target) window.BAU95.bindInteractive(target);
   };
 
   const _origSetCurrentPage = window.setCurrentPage;
@@ -572,422 +1109,15 @@
   };
 
   window.getMainStudentInfoCode = function () {
-    try {
-      const s = getStudent();
-      const can = canChangeEnglishName();
-      const html = getBlockCode('', 'معلومات الطالب',
-        '<div class="bau-info-grid">' +
-        '<div class="bau-info-item"><span class="bau-info-label">رقم الطالب</span><div class="bau-info-value-row"><span class="bau-info-value" id="bauStudentIdVal">' + _val(s.id) + '</span><button type="button" class="bau-btn-sm bau-copy-id-btn" data-copy-id="' + _esc(_val(s.id)) + '">نسخ</button></div></div>' +
-        '<div class="bau-info-item"><span class="bau-info-label">اسم الطالب</span><span class="bau-info-value">' + _val(s.arabicName) + '</span></div>' +
-        '<div class="bau-info-item"><span class="bau-info-label">الحالة الاكاديمية</span><span class="bau-info-value">' + _val(s.statusDesc) + '</span></div>' +
-        '<div class="bau-info-item" id="english_name_section"><span class="bau-info-label">الاسم بالانجليزية</span><span class="bau-info-value">' + _val(s.englishName) + '</span>' + (can ? '<input type="button" class="bau-btn-sm" id="ch1" value="تغيير" onclick="doChangeName();">' : '') + '</div>' +
-        '<div class="bau-info-item"><span class="bau-info-label">المبلغ المطلوب للمالية</span><span class="bau-info-value">' + _val(s.financial) + '</span></div>' +
-        '<div class="bau-info-item" id="english_place_section"><span class="bau-info-label">مكان الولادة بالانجليزية</span><span class="bau-info-value">' + _val(s.englishBornName) + '</span>' + (can ? '<input type="button" class="bau-btn-sm" id="ch2" value="تغيير" onclick="doChangeEnglishBornPlace();">' : '') + '</div>' +
-        '<div class="bau-info-item" id="arabic_place_section"><span class="bau-info-label">مكان الولادة بالعربية</span><span class="bau-info-value" id="arb_born_val">' + _val(s.arabicBornName) + '</span>' + (can ? '<input type="button" class="bau-btn-sm" id="ch3" value="تغيير" onclick="doChangeArabicBornPlace();">' : '') + '</div>' +
-        '<div class="bau-info-item" id="national_no_section"><span class="bau-info-label">الرقم الوطني</span><span class="bau-info-value">' + _val(s.nationalNo) + '</span>' + (can ? '<input type="button" class="bau-btn-sm" id="ch4" value="تغيير" onclick="doChangeNationalNo();">' : '') + '</div>' +
-        '<div class="bau-info-item"><span class="bau-info-label">حالة التسجيل</span><span class="bau-info-value">' + _val(s.regStatus) + '</span></div>' +
-        (can ? '<div class="bau-info-item bau-info-full" id="button_section"><span class="bau-info-label">أقر بأن جميع المعلومات صحيحة</span><input type="button" class="bau-btn-primary" id="ch5" value="اعتماد" onclick="doConfirmInfo();"></div>' : '') +
-        '</div>'
-      );
-      setTimeout(function () {
-        const copyBtns = document.querySelectorAll('.bau-copy-id-btn');
-        for (let i = 0; i < copyBtns.length; i++) {
-          if (copyBtns[i].dataset.bound) continue;
-          copyBtns[i].dataset.bound = '1';
-          copyBtns[i].addEventListener('click', function () {
-            const val = this.getAttribute('data-copy-id') || '';
-            const btn = this;
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(val).then(function () {
-                btn.textContent = 'تم النسخ';
-                setTimeout(function () { btn.textContent = 'نسخ'; }, 1500);
-              }).catch(function () {});
-            }
-          });
-        }
-      }, 0);
-      return html;
-    } catch (e) {
-      return _errorCard('معلومات الطالب');
-    }
-  };
-
-  window.getStudentInfoCodeForServices = function () {
-    try {
-      const s = getStudent();
-      return getBlockCode('', 'معلومات الطالب',
-        '<div class="bau-info-grid">' +
-        '<div class="bau-info-item"><span class="bau-info-label">رقم الطالب</span><span class="bau-info-value">' + _val(s.id) + '</span></div>' +
-        '<div class="bau-info-item"><span class="bau-info-label">اسم الطالب</span><span class="bau-info-value">' + _val(s.arabicName) + '</span></div>' +
-        '<div class="bau-info-item"><span class="bau-info-label">الحالة الاكاديمية</span><span class="bau-info-value">' + _val(s.statusDesc) + '</span></div>' +
-        '<div class="bau-info-item"><span class="bau-info-label">الحد الادنى</span><span class="bau-info-value">' + _val(getMinHours()) + '</span></div>' +
-        '<div class="bau-info-item"><span class="bau-info-label">الحد الاعلى</span><span class="bau-info-value">' + _val(getMaxHours()) + '</span></div>' +
-        '</div>' +
-        '<div class="bau-action-bar">' +
-        '<input type="button" class="bau-btn-primary" value="تأجيل الفصل" onclick="doPostpond()">' +
-        '<input type="button" class="bau-btn-danger" value="الغاء التسجيل" onclick="doDeleteSemesterReg()">' +
-        '<input type="button" class="bau-btn-outline" value="الانقطاع عن الدراسة" onclick="doCutStudy()">' +
-        '<input type="button" class="bau-btn-outline" value="اسقاط الفصل" onclick="doDrawStudy()">' +
-        '<input type="button" class="bau-btn-outline" value="اسقاط مادة" onclick="chooseCourseForDrop()">' +
-        '<input type="button" class="bau-btn-outline" value="طلب اعتراض" onclick="chooseCourseForObjection()">' +
-        '</div>'
-      );
-    } catch (e) {
-      return _errorCard('معلومات الطالب');
-    }
+    return window.BAU95.renderStudentRibbon();
   };
 
   window.getMarksTable = function (marks) {
-    const list = Array.isArray(marks) ? marks : [];
-    const filterBar = list.length >= 6
-      ? '<div class="bau-table-toolbar"><input type="text" class="bau-input bau-marks-filter" placeholder="بحث سريع برقم المادة أو اسمها..."></div>'
-      : '';
-    let code = '<div class="bau-marks-section">' + filterBar +
-      '<div class="bau-table-wrap"><table class="bau-table">' +
-      '<thead><tr><th>رقم المادة</th><th>اسم المادة</th><th>الساعات</th><th>النتيجة</th><th>ملاحظات</th></tr></thead><tbody>';
-    for (let i = 0; i < list.length; i++) {
-      const m = list[i] || {};
-      code += '<tr>' +
-        '<td data-label="رقم المادة">' + _val(m.id) + '</td>' +
-        '<td data-label="اسم المادة">' + _val(m.name) + '</td>' +
-        '<td data-label="الساعات" class="center">' + _val(m.hours) + '</td>' +
-        '<td data-label="النتيجة" class="center" dir="ltr">' + _val(m.result) + '</td>' +
-        '<td data-label="ملاحظات">' + _val(m.status) + '</td>' +
-        '</tr>';
-    }
-    code += '</tbody></table></div></div>';
-    return code;
+    return window.BAU95.renderHybridMarks(marks, {
+      showSearch: Array.isArray(marks) && marks.length >= 5,
+      showStatusPills: false
+    });
   };
 
-  window.getStudentSemestersCode = function () {
-    try {
-      const raw = getStudentSemesters();
-      const semesters = Array.isArray(raw) ? raw : [];
-      let code = getMainStudentInfoCode();
-      for (let i = 0; i < semesters.length; i++) {
-        const s = semesters[i] || {};
-        code += getBlockCode('', 'الفصل: ' + _val(s.semester) + ' — السنة: ' + _val(s.year),
-          '<div class="bau-info-grid bau-info-compact">' +
-          '<div class="bau-info-item"><span class="bau-info-label">عدد الساعات</span><span class="bau-info-value">' + _val(s.hours) + '</span></div>' +
-          '<div class="bau-info-item"><span class="bau-info-label">المعدل الفصلي</span><span class="bau-info-value bau-highlight">' + _val(s.average) + '</span></div>' +
-          '<div class="bau-info-item"><span class="bau-info-label">ساعات النجاح التراكمية</span><span class="bau-info-value">' + _val(s.accumulativePassHours) + '</span></div>' +
-          '<div class="bau-info-item"><span class="bau-info-label">الساعات التراكمية</span><span class="bau-info-value">' + _val(s.accumulativeHours) + '</span></div>' +
-          '<div class="bau-info-item"><span class="bau-info-label">المعدل التراكمي</span><span class="bau-info-value bau-highlight">' + _val(s.finalAverage) + '</span></div>' +
-          (s.remarks ? '<div class="bau-info-item"><span class="bau-info-label">ملاحظات</span><span class="bau-info-value">' + _val(s.remarks) + '</span></div>' : '') +
-          '</div>' +
-          getMarksTable(s.marks)
-        );
-      }
-      return code;
-    } catch (e) {
-      return getMainStudentInfoCode() + _errorCard('كشف العلامات', 'لا توجد بيانات فصول متاحة للعرض حالياً.');
-    }
-  };
-
-  window.getStudentClassificationsCode = function () {
-    try {
-      const raw = getStudentClassifications();
-      const cls = Array.isArray(raw) ? raw : [];
-      let code = getMainStudentInfoCode();
-      for (let i = 0; i < cls.length; i++) {
-        const c = cls[i] || {};
-        code += getBlockCode('', _val(c.arabicName),
-          '<div class="bau-info-grid bau-info-compact">' +
-          '<div class="bau-info-item"><span class="bau-info-label">الساعات المطلوبة</span><span class="bau-info-value">' + _val(c.maxHours) + '</span></div>' +
-          '<div class="bau-info-item"><span class="bau-info-label">الساعات المقطوعة</span><span class="bau-info-value">' + _val(c.currentHours) + '</span></div>' +
-          '</div>' +
-          getMarksTable(c.marks)
-        );
-      }
-      return code;
-    } catch (e) {
-      return getMainStudentInfoCode() + _errorCard('الخطة المفرغة', 'لا توجد بيانات خطة متاحة للعرض حالياً.');
-    }
-  };
-
-  window.getAnnouncementCode = function (a) {
-    const item = a || {};
-    return getBlockCode('', 'إعلان بتاريخ ' + _val(item.date), '<div class="bau-announcement-text">' + replaceLines(_val(item.text)) + '</div>');
-  };
-
-  window.getBankInfoFormCode = function () {
-    return getBlockCode('', 'معلومات البطاقة الذكية',
-      '<div class="bau-form-stack" style="max-width:600px">' +
-      '<div class="bau-form-section">' +
-      '<div class="bau-form-section-title"><span>الاسم باللغة الانجليزية من اربع مقاطع</span></div>' +
-      '<div class="bau-form-2col">' +
-      '<div class="bau-form-group"><label class="bau-form-label" for="name1">الاسم الأول</label><input type="text" class="bau-input" id="name1" placeholder="First Name"></div>' +
-      '<div class="bau-form-group"><label class="bau-form-label" for="name2">الاسم الثاني</label><input type="text" class="bau-input" id="name2" placeholder="Second Name"></div>' +
-      '<div class="bau-form-group"><label class="bau-form-label" for="name3">الاسم الثالث</label><input type="text" class="bau-input" id="name3" placeholder="Third Name"></div>' +
-      '<div class="bau-form-group"><label class="bau-form-label" for="name4">الاسم الرابع</label><input type="text" class="bau-input" id="name4" placeholder="Last Name"></div>' +
-      '</div>' +
-      '</div>' +
-      '<div class="bau-form-section">' +
-      '<div class="bau-form-section-title"><span>معلومات التواصل</span></div>' +
-      '<div class="bau-form-group"><label class="bau-form-label" for="mobile_no">رقم الموبايل</label><input type="text" class="bau-input" id="mobile_no" placeholder="07XXXXXXXX"></div>' +
-      '<div class="bau-form-group"><label class="bau-form-label" for="email">البريد الالكتروني</label><input type="text" class="bau-input" id="email" placeholder="email@example.com"></div>' +
-      '</div>' +
-      '<div class="bau-form-group bau-form-center"><input type="button" class="bau-btn-primary" value="اعتماد المعلومات" onclick="doSubmitInfo();"></div>' +
-      '</div>'
-    );
-  };
-
-  window.getPasswordForm = function () {
-    return getBlockCode('', 'تغيير كلمة المرور',
-      '<div class="bau-form-stack">' +
-      '<div class="bau-form-group"><label class="bau-form-label" for="old_password">كلمة المرور الحالية:</label><input type="password" class="bau-input" id="old_password"></div>' +
-      '<div class="bau-form-group"><label class="bau-form-label" for="new_password">كلمة المرور الجديدة:</label><input type="password" class="bau-input" id="new_password"></div>' +
-      '<div class="bau-form-group"><label class="bau-form-label" for="conf_password">تأكيد كلمة المرور:</label><input type="password" class="bau-input" id="conf_password"></div>' +
-      '<div class="bau-form-group bau-form-center"><input type="button" class="bau-btn-primary" value="تغيير كلمة المرور" onclick="doChangePassword();"></div>' +
-      '</div>'
-    );
-  };
-
-  window.getPaymentForm = function () {
-    return getBlockCode('', 'حساب الرسوم المطلوبة',
-      '<div class="bau-form-stack">' +
-      '<div class="bau-form-group"><label class="bau-form-label" for="hours">عدد الساعات المطلوب تسجيلها:</label><input type="text" class="bau-input" id="hours" value="' + _esc(_val(getReservedHours())) + '"></div>' +
-      '<div class="bau-form-group"><label class="bau-form-label">المبلغ المطلوب:</label><div class="bau-info-value bau-highlight" id="amount">&nbsp;</div></div>' +
-      '<div id="error_msg" class="bau-error-msg"></div>' +
-      '<div class="bau-form-group bau-form-center"><input type="button" class="bau-btn-primary" value="حساب المبلغ المطلوب" onclick="doCalcPayment();"></div>' +
-      '</div>'
-    );
-  };
-
-  window.getReportCode = function (index, report) {
-    return '<a href="actions/showReport?index=' + _esc(index) + '" target="blank" class="bau-report-link">' +
-      '<span class="bau-report-num">' + (Number(index) + 1) + '</span>' +
-      '<span class="bau-report-name">' + _val(report) + '</span>' +
-      '</a>';
-  };
-
-  window.getQuestionFormCode = function () {
-    return getBlockCode('', 'ادخال استفسار جديد',
-      '<div class="bau-form-stack">' +
-      '<div class="bau-form-group"><label class="bau-form-label" for="cor_no">رقم المادة:</label><input type="text" class="bau-input" id="cor_no" placeholder="رقم المادة"></div>' +
-      '<div class="bau-form-group"><label class="bau-form-label" for="question_body">نص الاستفسار:</label><textarea class="bau-textarea" id="question_body" placeholder="اكتب استفسارك هنا..."></textarea></div>' +
-      '<div class="bau-form-group bau-form-center"><input type="button" class="bau-btn-primary" value="ارسال الاستفسار" onclick="doSubmitQuestion();"></div>' +
-      '</div>'
-    );
-  };
-
-  window.getQuestionCode = function (q) {
-    const item = q || {};
-    return getBlockCode('', replaceLines(_val(item.text)), '<div class="bau-answer">' + replaceLines(_val(item.answer)) + '</div>');
-  };
-
-  window.getTransferForm = function (allowedSpecs) {
-    const specs = Array.isArray(allowedSpecs) ? allowedSpecs : [];
-    let opts = '';
-    for (let i = 0; i < specs.length; i++) {
-      opts += '<option value="' + _esc(_val(specs[i].id)) + '">' + _val(specs[i].name) + '</option>';
-    }
-    return getBlockCode('', 'طلبات التحويل',
-      '<div class="bau-form-stack">' +
-      '<div class="bau-form-group"><label class="bau-form-label" for="specs">التخصص المطلوب:</label><select class="bau-select" id="specs">' + opts + '</select></div>' +
-      '<div class="bau-form-group bau-form-center"><input type="button" class="bau-btn-primary" value="تخزين الطلب" onclick="doApplyForTransfer();"></div>' +
-      '</div>'
-    );
-  };
-
-  /* ── Registration Overrides (from js/reg.js) ───────────── */
-  window.getStudentInfoCode = function () {
-    try {
-      const s = getStudent();
-      return getBlockCode('', 'معلومات الطالب',
-        '<div class="bau-info-grid">' +
-        '<div class="bau-info-item"><span class="bau-info-label">رقم الطالب</span><span class="bau-info-value">' + _val(s.id) + '</span></div>' +
-        '<div class="bau-info-item"><span class="bau-info-label">اسم الطالب</span><span class="bau-info-value">' + _val(s.arabicName) + '</span></div>' +
-        '<div class="bau-info-item"><span class="bau-info-label">الحالة الاكاديمية</span><span class="bau-info-value">' + _val(s.statusDesc) + '</span></div>' +
-        '<div class="bau-info-item"><span class="bau-info-label">الحد الادنى للتسجيل</span><span class="bau-info-value">' + _val(getMinHours()) + '</span></div>' +
-        '<div class="bau-info-item"><span class="bau-info-label">الحد الاعلى للتسجيل</span><span class="bau-info-value">' + _val(getMaxHours()) + '</span></div>' +
-        '</div>'
-      );
-    } catch (e) {
-      return _errorCard('معلومات الطالب');
-    }
-  };
-
-  window.getClassificationsCode = function () {
-    try {
-      window.classifications = getPlanClassifications() || [];
-      let itemsHTML = '';
-      for (let i = 0; i < window.classifications.length; i++) {
-        const c = window.classifications[i] || {};
-        const cur = Number(c.currentHours) || 0;
-        const max = Number(c.maxHours) || 0;
-        const pct = max > 0 ? Math.min(100, Math.max(0, Math.round((cur / max) * 100))) : 0;
-        itemsHTML += '<div class="bau-info-item">' +
-          '<span class="bau-info-label">' + _val(c.arabicName) + '</span>' +
-          '<span class="bau-info-value"><span id="classification_' + _esc(_val(c.id)) + '">' + cur + '</span> من <span>' + max + '</span> ساعة معتمدة</span>' +
-          '<div class="win95-progress" aria-label="' + pct + '%"><div class="win95-progress-fill" style="width:' + pct + '%"></div></div>' +
-          '</div>';
-      }
-      return getBlockCode('', 'معلومات الخطة', '<div class="bau-info-grid bau-info-compact">' + itemsHTML + '</div>');
-    } catch (e) {
-      return _errorCard('معلومات الخطة');
-    }
-  };
-
-  window.getCoursesCode = function () {
-    try {
-      window.courses = getAllowedCourses() || [];
-      let btnsHTML = '';
-      for (let i = 0; i < window.courses.length; i++) {
-        const c = window.courses[i] || {};
-        const nameEsc = _esc(_val(c.arabicName)).replace(/'/g, '&#39;');
-        btnsHTML += '<button type="button" class="bau-course-btn" onclick="showCourseClasses(' + i + ',\'' + nameEsc + '\',' + Number(c.creditHours || 0) + ',' + Number(c.customHours || 0) + ',' + Number(c.remainingHours || 0) + ')">' +
-          _val(c.arabicName) +
-          '</button>';
-      }
-      const searchBar = window.courses.length >= 4
-        ? '<div class="bau-table-toolbar"><input type="text" class="bau-input bau-courses-filter" placeholder="بحث سريع في المواد المطروحة..."></div>'
-        : '';
-      return getBlockCode('', 'معلومات المواد', searchBar + '<div class="bau-courses-grid">' + btnsHTML + '</div>');
-    } catch (e) {
-      return _errorCard('معلومات المواد');
-    }
-  };
-
-  window.showCourseClasses = function (courseId, courseName, creditHours, customHours, remainingHours) {
-    const sections = getCourseSections(courseId + 1);
-    let code = '<div class="bau-error-state"><p>لا يوجد شعب مطروحة من هذه المادة</p></div>';
-
-    if (typeof sections !== 'undefined' && sections.length > 0) {
-      const daysArr = (typeof window.DAYS !== 'undefined') ? window.DAYS : ['', 'ح', 'ن', 'ث', 'ر', 'خ', 'س', 'ج'];
-      const statusDesc = (typeof window.SECTION_STATUS_DESC !== 'undefined') ? window.SECTION_STATUS_DESC : ['', 'متاحة', 'ملغاة', 'مغلقة'];
-      let rows = '';
-      for (let i = 0; i < sections.length; i++) {
-        const sec = sections[i] || {};
-        let daysCode = '';
-        let timesCode = '';
-        let roomsCode = '';
-        let instructorsCode = '';
-        const times = sec.times || [];
-        for (let j = 0; j < times.length; j++) {
-          timesCode += _val(times[j].startHour) + ':' + _val(times[j].startMinute) + ' - ' + _val(times[j].endHour) + ':' + _val(times[j].endMinute) + '<br>';
-          daysCode += _val(daysArr[times[j].day]) + '<br>';
-        }
-        const insts = sec.instructors || [];
-        for (let j = 0; j < insts.length; j++) instructorsCode += _val(insts[j].arabicName) + '<br>';
-        const rms = sec.rooms || [];
-        for (let j = 0; j < rms.length; j++) roomsCode += _val(rms[j].arabicName) + '<br>';
-
-        const st = Number(sec.status) || 1;
-        const badgeCls = st === 2 ? 'win95-badge-canceled' : (st === 3 ? 'win95-badge-closed' : 'win95-badge-ok');
-        let actionBtns = '<button type="button" class="bau-btn-sm" onclick="doAddCourseSection(' + i + ',' + Number(customHours || 0) + ',' + Number(remainingHours || 0) + ')">إضافة</button>';
-        if (st === 3) {
-          actionBtns = '<button type="button" class="bau-btn-sm" onclick="doOpenClassRequest(' + i + ')">طلب فتح الشعبة</button> ' + actionBtns;
-        }
-
-        rows += '<tr>' +
-          '<td data-label="رقم الشعبة" class="center">' + _val(sec.id) + '</td>' +
-          '<td data-label="الساعات" class="center">' + _val(creditHours) + '</td>' +
-          '<td data-label="الأيام" class="center">' + daysCode + '</td>' +
-          '<td data-label="الوقت" class="center" dir="ltr">' + timesCode + '</td>' +
-          '<td data-label="المدرس">' + instructorsCode + '</td>' +
-          '<td data-label="القاعات">' + roomsCode + '</td>' +
-          '<td data-label="الحالة" class="center"><span class="win95-badge ' + badgeCls + '">' + _val(statusDesc[st]) + '</span></td>' +
-          '<td data-label="إجراء" class="center">' + actionBtns + '</td>' +
-          '</tr>';
-      }
-
-      code = '<div class="bau-table-wrap"><table class="bau-table">' +
-        '<thead><tr><th>رقم الشعبة</th><th>الساعات</th><th>الأيام</th><th>الوقت</th><th>المدرس</th><th>القاعات</th><th>الحالة</th><th>إجراء</th></tr></thead>' +
-        '<tbody>' + rows + '</tbody></table></div>';
-    }
-
-    code += '<div class="bau-action-bar"><button type="button" class="bau-btn-outline" onclick="showCourses()">الرجوع لقائمة المواد</button></div>';
-    window.setContentByID('classes', getBlockCode('', _val(courseName), code));
-  };
-
-  window.getRegistrationCode = function () {
-    try {
-      const regCourses = getRegisteredCourses() || [];
-      const regSections = getRegisteredSections() || [];
-      const semesterName = getSemesterName();
-      const daysArr = (typeof window.DAYS !== 'undefined') ? window.DAYS : ['', 'ح', 'ن', 'ث', 'ر', 'خ', 'س', 'ج'];
-      const statusDesc = (typeof window.SECTION_STATUS_DESC !== 'undefined') ? window.SECTION_STATUS_DESC : ['', 'متاحة', 'ملغاة', 'مغلقة'];
-      const confDesc = (typeof window.CONFIRMATION_STATUS !== 'undefined') ? window.CONFIRMATION_STATUS : ['غير مثبتة', 'مثبتة'];
-      const canEdit = Boolean(window.doShowRegistration);
-
-      let regHoursCount = 0;
-      let rows = '';
-      for (let i = 0; i < regSections.length; i++) {
-        const rc = regCourses[i] || {};
-        const rs = regSections[i] || {};
-        regHoursCount += Number(rc.creditHours) || 0;
-        let daysCode = '';
-        let timesCode = '';
-        let roomsCode = '';
-        let instructorsCode = '';
-        const times = rs.times || [];
-        for (let j = 0; j < times.length; j++) {
-          timesCode += _val(times[j].startHour) + ':' + _val(times[j].startMinute) + ' - ' + _val(times[j].endHour) + ':' + _val(times[j].endMinute) + '<br>';
-          daysCode += _val(daysArr[times[j].day]) + '<br>';
-        }
-        const insts = rs.instructors || [];
-        for (let j = 0; j < insts.length; j++) instructorsCode += _val(insts[j].arabicName) + '<br>';
-        const rms = rs.rooms || [];
-        for (let j = 0; j < rms.length; j++) roomsCode += _val(rms[j].arabicName) + '<br>';
-
-        const st = Number(rs.status) || 1;
-        const badgeCls = st === 2 ? 'win95-badge-canceled' : (st === 3 ? 'win95-badge-closed' : 'win95-badge-ok');
-        const removeCell = canEdit
-          ? '<td data-label="إجراء" class="center" id="remove_' + i + '"><button type="button" class="bau-btn-sm bau-btn-danger" onclick="doRemoveCourseSection(\'' + _esc(_val(rc.id)) + '\')">حذف</button></td>'
-          : '<td data-label="إجراء" class="center" id="remove_' + i + '">—</td>';
-
-        rows += '<tr>' +
-          '<td data-label="رقم المادة" class="center">' + _val(rc.no) + '</td>' +
-          '<td data-label="اسم المادة">' + _val(rc.arabicName) + '</td>' +
-          '<td data-label="الساعات" class="center">' + _val(rc.creditHours) + '</td>' +
-          '<td data-label="الشعبة" class="center">' + _val(rs.id) + '</td>' +
-          '<td data-label="الأيام" class="center">' + daysCode + '</td>' +
-          '<td data-label="الوقت" class="center" dir="ltr">' + timesCode + '</td>' +
-          '<td data-label="المدرس">' + instructorsCode + '</td>' +
-          '<td data-label="القاعات">' + roomsCode + '</td>' +
-          '<td data-label="الحالة" class="center"><span class="win95-badge ' + badgeCls + '">' + _val(statusDesc[st]) + '</span></td>' +
-          '<td data-label="حالة التسجيل" class="center">' + _val(confDesc[rs.confirmationStatus]) + '</td>' +
-          removeCell +
-          '</tr>';
-      }
-
-      const tableHTML = rows
-        ? '<div class="bau-table-wrap"><table class="bau-table">' +
-          '<thead><tr><th>رقم المادة</th><th>اسم المادة</th><th>الساعات</th><th>الشعبة</th><th>الأيام</th><th>الوقت</th><th>المدرس</th><th>القاعات</th><th>الحالة</th><th>حالة التسجيل</th><th>إجراء</th></tr></thead>' +
-          '<tbody>' + rows + '</tbody></table></div>'
-        : '<div class="bau-error-state"><p>لا يوجد أي مواد مسجلة حالياً</p></div>';
-
-      const summaryHTML = '<div class="bau-reg-summary">' +
-        '<span>مجموع الساعات المسجلة: <strong>' + regHoursCount + ' ساعة معتمدة</strong></span>' +
-        (canEdit ? '<input type="button" class="bau-btn-primary" value="تثبيت الجدول الدراسي" onclick="doConfirm();">' : '') +
-        '</div>';
-
-      return getBlockCode('', 'المواد المسجلة — ' + _val(semesterName), tableHTML + summaryHTML);
-    } catch (e) {
-      return _errorCard('المواد المسجلة');
-    }
-  };
-
-  window.getEqualizationForm = function () {
-    return getBlockCode('', 'طلب معادلة مواد دبلوم',
-      '<form id="equalization_form" name="equalization_form" action="actions/upload" enctype="multipart/form-data" method="post" class="bau-form-stack">' +
-      '<div class="bau-form-group">' +
-      '<label class="bau-form-label" for="certificates">تحميل ملف الوثائق (PDF):</label>' +
-      '<input type="file" id="certificates" name="certificates" accept="application/pdf" class="bau-input">' +
-      '</div>' +
-      '<div class="bau-file-notice">الرجاء تحميل ملف بصيغة PDF يحتوي على صورة كشف العلامات والمصدقة مع مراعاة أن لا يزيد حجم الملف عن 1MB.</div>' +
-      '<div class="bau-form-group bau-form-center">' +
-      '<input type="button" class="bau-btn-primary" value="تخزين الطلب" onclick="doApplyForEqualization();">' +
-      '</div>' +
-      '</form>'
-    );
-  };
-
-  /* ── Re-run initial page render if doOnLoad already fired ─ */
-  if (typeof window.doOnLoad === 'function') {
-    try { window.doOnLoad(); } catch (e) {}
-  }
-
-  console.log('[FET95] Win95 Remastered Desktop OS applied ✅');
+  console.log('[FET95] Win95 Remastered Desktop OS core loaded ✅');
 })();

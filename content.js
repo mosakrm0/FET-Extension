@@ -20,15 +20,26 @@
   }
 
   function injectAssets() {
+    const parent = document.head || document.documentElement;
     const font = document.createElement('link');
     font.rel = 'stylesheet';
     font.href = 'https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap';
-    (document.head || document.documentElement).appendChild(font);
+    parent.appendChild(font);
 
-    const script = document.createElement('script');
-    script.src = chrome.runtime.getURL('modern-ui.js');
-    script.charset = 'utf-8';
-    (document.head || document.documentElement).appendChild(script);
+    const scripts = [
+      'modern-ui.js',
+      'modules/grades-plan.js',
+      'modules/registration.js',
+      'modules/portal-apps.js',
+      'modules/bootstrap.js'
+    ];
+    for (let i = 0; i < scripts.length; i++) {
+      const script = document.createElement('script');
+      script.src = chrome.runtime.getURL(scripts[i]);
+      script.charset = 'utf-8';
+      script.async = false;
+      parent.appendChild(script);
+    }
   }
 
   function startBodyObserver() {
