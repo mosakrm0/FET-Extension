@@ -110,7 +110,7 @@
     const action = loginForm.getAttribute('action') || '/reg_new/actions/login';
     let forgotHref = '';
     let portalHref = '';
-    let college = 'كلية الهندسة التكنولوجية';
+    let college = 'بوابة الطالب الإلكترونية';
 
     let hiddenInputsHTML = '';
     const hiddens = loginForm.querySelectorAll('input[type="hidden"]');
@@ -132,7 +132,7 @@
     const blueF = document.querySelectorAll('font[color="#0000FF"], font[color="blue"]');
     for (let fi = 0; fi < blueF.length; fi++) {
       const ft = (blueF[fi].textContent || '').trim();
-      if (ft.indexOf('كلية') > -1) { college = ft; break; }
+      if (ft.indexOf('كلية') > -1 || ft.indexOf('مركز الجامعة') > -1 || ft.indexOf('الدراسات العليا') > -1) { college = ft; break; }
     }
 
     // Only show error banner for real login errors (ignore headings like "دخول الطلاب :")
@@ -307,7 +307,7 @@
     '  </div>' +
     '</div>' +
     '<div class="win95-window win95-start-menu" id="bauStartMenu" hidden>' +
-    '  <div class="win95-start-banner"><span>FET 95</span></div>' +
+    '  <div class="win95-start-banner"><span>BAU 95</span></div>' +
     '  <div class="win95-start-list">' +
     startItemsHTML +
     '    <div class="win95-start-sep"></div>' +

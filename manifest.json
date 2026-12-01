@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "FET Portal 95",
+  "name": "BAU Portal 95",
   "version": "1.0.0",
-  "description": "يحوّل بوابة كلية الهندسة التكنولوجية إلى واجهة Windows 95 كلاسيكية متجاوبة مع جميع الشاشات",
+  "description": "يحوّل بوابات التسجيل في جامعة البلقاء التطبيقية وجميع كلياتها إلى واجهة Windows 95 كلاسيكية متجاوبة",
   "permissions": [
     "storage"
   ],
@@ -13,7 +13,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "FET Portal 95",
+    "default_title": "BAU Portal 95",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
@@ -23,9 +23,19 @@
   "content_scripts": [
     {
       "matches": [
-        "*://appsrv2.fet.edu.jo/reg_new/*",
-        "*://appsrv1.fet.edu.jo/reg_new/*",
-        "*://appserver.fet.edu.jo/reg_new/*"
+        "*://*.bau.edu.jo/reg_new/*",
+        "*://*.fet.edu.jo/reg_new/*",
+        "*://*.huson.edu.jo/reg_new/*",
+        "*://*.amman.edu.jo/reg_new/*",
+        "*://*.irbid.edu.jo/reg_new/*",
+        "*://*.ajloun.edu.jo/reg_new/*",
+        "*://*.karak.edu.jo/reg_new/*",
+        "*://*.zarqa.edu.jo/reg_new/*",
+        "*://*.aqaba.edu.jo/reg_new/*",
+        "*://*.maan.edu.jo/reg_new/*",
+        "*://*.shoubak.edu.jo/reg_new/*",
+        "*://*.alia.edu.jo/reg_new/*",
+        "*://*.rahma.edu.jo/reg_new/*"
       ],
       "css": [
         "styles.css"
@@ -43,9 +53,19 @@
         "icons/*"
       ],
       "matches": [
-        "*://appsrv2.fet.edu.jo/*",
-        "*://appsrv1.fet.edu.jo/*",
-        "*://appserver.fet.edu.jo/*"
+        "*://*.bau.edu.jo/*",
+        "*://*.fet.edu.jo/*",
+        "*://*.huson.edu.jo/*",
+        "*://*.amman.edu.jo/*",
+        "*://*.irbid.edu.jo/*",
+        "*://*.ajloun.edu.jo/*",
+        "*://*.karak.edu.jo/*",
+        "*://*.zarqa.edu.jo/*",
+        "*://*.aqaba.edu.jo/*",
+        "*://*.maan.edu.jo/*",
+        "*://*.shoubak.edu.jo/*",
+        "*://*.alia.edu.jo/*",
+        "*://*.rahma.edu.jo/*"
       ]
     }
   ]

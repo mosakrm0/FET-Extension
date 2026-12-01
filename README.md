@@ -1,10 +1,10 @@
-# FET Portal 95 (Chrome Extension)
+# BAU Portal 95 (Chrome Extension)
 
 ![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)
 ![Manifest](https://img.shields.io/badge/Manifest-V3-green.svg)
 ![Tech Stack](https://img.shields.io/badge/Tech-Vanilla_JS_%7C_CSS3-orange.svg)
 
-A lightweight, zero-dependency Chrome Extension that transforms the legacy student portal of **Al-Balqa Applied University (BAU) - Faculty of Engineering Technology (FET)** into an authentic, responsive **Vintage Windows 95** desktop experience—without affecting any backend functionality.
+A lightweight, zero-dependency Chrome Extension that transforms the legacy student registration portals (`/reg_new/`) of **Al-Balqa Applied University (BAU)** — including the University Center and all BAU faculties and colleges — into an authentic, responsive **Vintage Windows 95** desktop experience, without affecting any backend functionality.
 
 ## Key Features
 
