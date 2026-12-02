@@ -18,14 +18,49 @@
 
   const _esc = B.esc;
   const _val = B.val;
+  const _decode = B.decode;
   const IC = B.IC || {};
 
-  function _lines(str) {
+  function _safeText(v) {
+    return _esc(_decode(_val(v)));
+  }
+
+  function _rawLines(str) {
     const text = _val(str);
     if (typeof window.replaceLines === 'function') {
-      try { return _esc(window.replaceLines(text)).replace(/&lt;br\s*\/?&gt;/gi, '<br>'); } catch (e) {}
+      try { return window.replaceLines(text); } catch (e) {}
     }
-    return _esc(text).replace(/&#13;&#10;|\r?\n/g, '<br>');
+    return text.replace(/&#13;&#10;|\r?\n/g, '<br>');
+  }
+
+  function _sanitizeHtml(html) {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = _val(html);
+    const blocked = tpl.content.querySelectorAll('script,iframe,object,embed,form,meta,link,style,base');
+    for (let i = 0; i < blocked.length; i++) {
+      blocked[i].remove();
+    }
+    const all = tpl.content.querySelectorAll('*');
+    for (let i = 0; i < all.length; i++) {
+      const el = all[i];
+      const attrs = el.attributes;
+      for (let j = attrs.length - 1; j >= 0; j--) {
+        const name = attrs[j].name.toLowerCase();
+        const val = attrs[j].value.trim().toLowerCase();
+        if (name.startsWith('on') || name === 'srcdoc') {
+          el.removeAttribute(attrs[j].name);
+        } else if ((name === 'href' || name === 'src' || name === 'action') &&
+          (val.startsWith('javascript:') || val.startsWith('vbscript:') || val.startsWith('data:text/html'))) {
+          el.removeAttribute(attrs[j].name);
+        }
+      }
+    }
+    return tpl.innerHTML;
+  }
+
+  function _plainLines(str) {
+    const normalized = _val(str).replace(/&#13;&#10;|\r?\n/g, '\n');
+    return _esc(_decode(normalized)).replace(/\n/g, '<br>');
   }
 
   function _card(title, body) {
@@ -89,9 +124,9 @@
           '<span class="bau-notice-icon" aria-hidden="true">' + (IC.announcements || APP_IC.bell) + '</span>' +
           '<span>إعلان رسمي</span>' +
         '</div>' +
-        '<span class="bau-notice-date">' + (_esc(dateStr) || '—') + '</span>' +
+        '<span class="bau-notice-date">' + (_safeText(dateStr) || '—') + '</span>' +
       '</div>' +
-      '<div class="bau-notice-body">' + _lines(_val(item.text)) + '</div>' +
+      '<div class="bau-notice-body">' + _sanitizeHtml(_rawLines(item.text)) + '</div>' +
     '</article>';
   };
 
@@ -153,8 +188,8 @@
       } catch (e) {}
 
       const extraChips =
-        '<span class="bau-ribbon-chip"><span class="bau-ribbon-chip-label">الحد الأدنى:</span> <strong>' + _esc(minH) + '</strong></span>' +
-        '<span class="bau-ribbon-chip"><span class="bau-ribbon-chip-label">الحد الأعلى:</span> <strong>' + _esc(maxH) + '</strong></span>';
+        '<span class="bau-ribbon-chip"><span class="bau-ribbon-chip-label">الحد الأدنى:</span> <strong>' + _safeText(minH) + '</strong></span>' +
+        '<span class="bau-ribbon-chip"><span class="bau-ribbon-chip-label">الحد الأعلى:</span> <strong>' + _safeText(maxH) + '</strong></span>';
 
       let tilesHTML = '';
       for (let i = 0; i < SERVICE_TILES.length; i++) {
@@ -181,7 +216,7 @@
     const displayNum = isNaN(idxNum) ? _esc(_val(index)) : (idxNum + 1);
     return '<a href="actions/showReport?index=' + _esc(_val(index)) + '" target="_blank" rel="noopener noreferrer" class="bau-report-link">' +
       '<span class="bau-report-num">' + displayNum + '</span>' +
-      '<span class="bau-report-name">' + _esc(_val(report)) + '</span>' +
+      '<span class="bau-report-name">' + _safeText(report) + '</span>' +
       '<span class="bau-report-action">فتح / طباعة ↗</span>' +
     '</a>';
   };
@@ -207,7 +242,7 @@
       '<div class="bau-form-stack">' +
         '<div class="bau-form-group">' +
           '<label class="bau-form-label" for="hours">عدد الساعات المطلوب تسجيلها:</label>' +
-          '<input type="text" class="bau-input" id="hours" value="' + _esc(reserved) + '" placeholder="أدخل عدد الساعات..." dir="ltr">' +
+          '<input type="text" class="bau-input" id="hours" value="' + _safeText(reserved) + '" placeholder="أدخل عدد الساعات..." dir="ltr">' +
         '</div>' +
         '<div class="bau-form-group">' +
           '<span class="bau-form-label">اختيار سريع لعدد الساعات:</span>' +
@@ -246,9 +281,9 @@
 
   window.getQuestionCode = function (q) {
     const item = q || {};
-    const qText = _lines(_val(item.text));
+    const qText = _plainLines(item.text);
     const rawAns = _val(item.answer).trim();
-    const aText = rawAns ? _lines(_val(item.answer)) : '<span class="bau-qa-pending">بانتظار الرد من الجهة المختصة...</span>';
+    const aText = rawAns ? _sanitizeHtml(_rawLines(item.answer)) : '<span class="bau-qa-pending">بانتظار الرد من الجهة المختصة...</span>';
 
     return '<article class="bau-qa-card">' +
       '<div class="bau-qa-q">' +
@@ -291,7 +326,7 @@
     let opts = '';
     for (let i = 0; i < specs.length; i++) {
       const sp = specs[i] || {};
-      opts += '<option value="' + _esc(_val(sp.id)) + '">' + _esc(_val(sp.name)) + '</option>';
+      opts += '<option value="' + _esc(_val(sp.id)) + '">' + _safeText(sp.name) + '</option>';
     }
     return _card('طلبات التحويل',
       '<div class="bau-form-stack">' +
