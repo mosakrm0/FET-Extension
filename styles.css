@@ -3130,3 +3130,13 @@ body.bau-modern button.bau-preset-btn.active,
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 10px;
 }
+
+.bau-gpa-calc-note {
+  margin-top: 10px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: var(--win-well-alt);
+  border: 1px solid var(--bevel-shadow);
+  border-inline-start: 3px solid var(--danger, #A80000);
+}

@@ -570,6 +570,7 @@
 
     if (
       resUp === 'F' || resUp === 'FA' || resUp === 'W' || resUp === 'WF' || resUp === 'DN' || resUp === 'FAIL' ||
+      resUp === 'D-' || resUp === '-D' ||
       combined.indexOf('راسب') > -1 ||
       combined.indexOf('محروم') > -1 ||
       combined.indexOf('منسحب') > -1 ||

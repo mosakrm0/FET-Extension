@@ -468,6 +468,9 @@
       '<div class="bau-kpi-card"><span class="bau-kpi-label">المعدل التراكمي المتوقع</span><span class="bau-kpi-val bau-calc-cum-res" dir="ltr">—</span></div>' +
       '<div class="bau-kpi-card"><span class="bau-kpi-label">التغير المتوقع</span><span class="bau-kpi-val bau-calc-delta-res" dir="ltr">—</span></div>' +
       '</div>' +
+      (!is100Scale
+        ? '<div class="bau-gpa-calc-note">ملاحظة: علامة (D-) بوزن 1.00 تُحتسب ضمن المعدل لتخفيف الأثر السلبي، لكنها تبقى علامة رسوب ولا تُعد من علامات النجاح.</div>'
+        : '') +
       '</div>' +
       '</div>';
   }
@@ -526,10 +529,11 @@
           ? '<input type="number" class="bau-input bau-calc-row-grade" value="80" min="0" max="100" step="1" dir="ltr" aria-label="العلامة">'
           : '<select class="bau-select bau-calc-row-grade" aria-label="التقدير">' +
             '<option value="4">A (4.00)</option><option value="3.75">A- (3.75)</option>' +
-            '<option value="3.5" selected>B+ (3.50)</option><option value="3">B (3.00)</option>' +
-            '<option value="2.75">B- (2.75)</option><option value="2.5">C+ (2.50)</option>' +
-            '<option value="2">C (2.00)</option><option value="1.75">C- (1.75)</option>' +
-            '<option value="1.5">D+ (1.50)</option><option value="1">D (1.00)</option><option value="0">F (0.00)</option>' +
+            '<option value="3.5" selected>B+ (3.50)</option><option value="3.25">B (3.25)</option>' +
+            '<option value="3">B- (3.00)</option><option value="2.75">C+ (2.75)</option>' +
+            '<option value="2.5">C (2.50)</option><option value="2">C- (2.00)</option>' +
+            '<option value="1.75">D+ (1.75)</option><option value="1.25">D (1.25)</option>' +
+            '<option value="1">D- (1.00 — راسب)</option><option value="0">F (0.00 — راسب)</option>' +
             '</select>';
         row.innerHTML =
           '<input type="number" class="bau-input bau-calc-row-hrs" value="3" min="1" max="6" step="1" dir="ltr" aria-label="الساعات">' +
