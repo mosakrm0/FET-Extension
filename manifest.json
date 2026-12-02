@@ -23,19 +23,19 @@
   "content_scripts": [
     {
       "matches": [
-        "*://*.bau.edu.jo/reg_new/*",
-        "*://*.fet.edu.jo/reg_new/*",
-        "*://*.huson.edu.jo/reg_new/*",
-        "*://*.amman.edu.jo/reg_new/*",
-        "*://*.irbid.edu.jo/reg_new/*",
-        "*://*.ajloun.edu.jo/reg_new/*",
-        "*://*.karak.edu.jo/reg_new/*",
-        "*://*.zarqa.edu.jo/reg_new/*",
-        "*://*.aqaba.edu.jo/reg_new/*",
-        "*://*.maan.edu.jo/reg_new/*",
-        "*://*.shoubak.edu.jo/reg_new/*",
-        "*://*.alia.edu.jo/reg_new/*",
-        "*://*.rahma.edu.jo/reg_new/*"
+        "*://*.bau.edu.jo/*",
+        "*://*.fet.edu.jo/*",
+        "*://*.huson.edu.jo/*",
+        "*://*.amman.edu.jo/*",
+        "*://*.irbid.edu.jo/*",
+        "*://*.ajloun.edu.jo/*",
+        "*://*.karak.edu.jo/*",
+        "*://*.zarqa.edu.jo/*",
+        "*://*.aqaba.edu.jo/*",
+        "*://*.maan.edu.jo/*",
+        "*://*.shoubak.edu.jo/*",
+        "*://*.alia.edu.jo/*",
+        "*://*.rahma.edu.jo/*"
       ],
       "js": [
         "content.js"
@@ -52,19 +52,19 @@
         "icons/*"
       ],
       "matches": [
-        "*://*.bau.edu.jo/reg_new/*",
-        "*://*.fet.edu.jo/reg_new/*",
-        "*://*.huson.edu.jo/reg_new/*",
-        "*://*.amman.edu.jo/reg_new/*",
-        "*://*.irbid.edu.jo/reg_new/*",
-        "*://*.ajloun.edu.jo/reg_new/*",
-        "*://*.karak.edu.jo/reg_new/*",
-        "*://*.zarqa.edu.jo/reg_new/*",
-        "*://*.aqaba.edu.jo/reg_new/*",
-        "*://*.maan.edu.jo/reg_new/*",
-        "*://*.shoubak.edu.jo/reg_new/*",
-        "*://*.alia.edu.jo/reg_new/*",
-        "*://*.rahma.edu.jo/reg_new/*"
+        "*://*.bau.edu.jo/*",
+        "*://*.fet.edu.jo/*",
+        "*://*.huson.edu.jo/*",
+        "*://*.amman.edu.jo/*",
+        "*://*.irbid.edu.jo/*",
+        "*://*.ajloun.edu.jo/*",
+        "*://*.karak.edu.jo/*",
+        "*://*.zarqa.edu.jo/*",
+        "*://*.aqaba.edu.jo/*",
+        "*://*.maan.edu.jo/*",
+        "*://*.shoubak.edu.jo/*",
+        "*://*.alia.edu.jo/*",
+        "*://*.rahma.edu.jo/*"
       ]
     }
   ],
