@@ -490,15 +490,20 @@
       const addBtn = calc.querySelector('.bau-calc-add-row');
 
       function recalc() {
-        const curGpa = parseFloat(curGpaEl.value) || 0;
-        const curHrs = parseFloat(curHrsEl.value) || 0;
+        const maxGpaVal = is100 ? 100 : 4;
+        const rawCurGpa = parseFloat(curGpaEl.value);
+        const rawCurHrs = parseFloat(curHrsEl.value);
+        const curGpa = Number.isFinite(rawCurGpa) ? _clamp(rawCurGpa, 0, maxGpaVal) : 0;
+        const curHrs = Number.isFinite(rawCurHrs) ? Math.max(0, rawCurHrs) : 0;
         const rows = rowsWrap.querySelectorAll('.bau-gpa-calc-row');
         let semHrs = 0;
         let semPts = 0;
         for (let r = 0; r < rows.length; r++) {
-          const h = parseFloat(rows[r].querySelector('.bau-calc-row-hrs').value) || 0;
-          const g = parseFloat(rows[r].querySelector('.bau-calc-row-grade').value);
-          if (h > 0 && !isNaN(g)) {
+          const hRaw = parseFloat(rows[r].querySelector('.bau-calc-row-hrs').value);
+          const h = Number.isFinite(hRaw) ? Math.max(0, hRaw) : 0;
+          const gRaw = parseFloat(rows[r].querySelector('.bau-calc-row-grade').value);
+          if (h > 0 && Number.isFinite(gRaw)) {
+            const g = _clamp(gRaw, 0, maxGpaVal);
             semHrs += h;
             semPts += h * g;
           }

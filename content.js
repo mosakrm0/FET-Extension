@@ -106,6 +106,7 @@
     });
   } catch (e) {
     // Fallback if storage is unavailable
+    applyThemeToDOM('light');
     injectAssets();
     startBodyObserver();
   }
@@ -130,11 +131,10 @@
           document.documentElement.setAttribute('data-fet95-disabled', 'true');
           if (styleLink) styleLink.disabled = true;
           if (document.body) document.body.classList.remove('bau-modern');
-          if (assetsInjected) {
+          if (assetsInjected && window.confirm('إيقاف واجهة Windows 95 سيعيد تحميل الصفحة وقد تفقد أي بيانات غير محفوظة. هل تريد المتابعة؟')) {
             window.location.reload();
           }
         }
-        return;
       }
       if (changes.bauTheme) {
         applyThemeToDOM(changes.bauTheme.newValue);

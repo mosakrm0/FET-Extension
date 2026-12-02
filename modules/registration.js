@@ -10,6 +10,9 @@
 (function () {
   'use strict';
 
+  if (window.__FET95_REGISTRATION_LOADED__) return;
+  window.__FET95_REGISTRATION_LOADED__ = true;
+
   const BAU95 = window.BAU95;
   if (!BAU95) return;
 
@@ -123,15 +126,15 @@
 
     for (var j = 0; j < times.length; j++) {
       var t = times[j] || {};
-      var dLabel = _val(daysArr[t.day]);
+      var dLabel = _esc(_val(daysArr[t.day]));
       if (dLabel) daysList.push(dLabel);
-      timesList.push(_fmtTime(t.startHour, t.startMinute) + ' - ' + _fmtTime(t.endHour, t.endMinute));
+      timesList.push(_esc(_fmtTime(t.startHour, t.startMinute) + ' - ' + _fmtTime(t.endHour, t.endMinute)));
     }
     for (var k = 0; k < insts.length; k++) {
-      if (insts[k] && insts[k].arabicName) instList.push(_val(insts[k].arabicName));
+      if (insts[k] && insts[k].arabicName) instList.push(_esc(_val(insts[k].arabicName)));
     }
     for (var r = 0; r < rms.length; r++) {
-      if (rms[r] && rms[r].arabicName) roomList.push(_val(rms[r].arabicName));
+      if (rms[r] && rms[r].arabicName) roomList.push(_esc(_val(rms[r].arabicName)));
     }
 
     return {
@@ -207,12 +210,12 @@
           var sl = slots[s];
           slotsHTML +=
             '<div class="bau-tt-slot">' +
-            '<div class="bau-tt-slot-title">' + sl.courseName + '</div>' +
+            '<div class="bau-tt-slot-title">' + _esc(sl.courseName) + '</div>' +
             '<div class="bau-tt-slot-meta">' +
             '<span class="bau-tt-slot-time" dir="ltr">' + _esc(sl.timeStr) + '</span>' +
             (sl.sectionId ? '<span class="bau-tt-slot-sec">شعبة ' + _esc(sl.sectionId) + '</span>' : '') +
             '</div>' +
-            (sl.room ? '<div class="bau-tt-slot-room">' + sl.room + '</div>' : '') +
+            (sl.room ? '<div class="bau-tt-slot-room">' + _esc(sl.room) + '</div>' : '') +
             '</div>';
         }
       }
@@ -315,7 +318,6 @@
         };
         window.addEventListener('afterprint', cleanup);
         window.print();
-        setTimeout(cleanup, 1500);
       });
     }
     const icsBtn = scope.querySelector('.bau-export-ics-btn');
@@ -367,7 +369,7 @@
         cardsHTML +=
           '<div class="bau-kpi-card bau-plan-kpi">' +
           '<div class="bau-kpi-head">' +
-          '<span class="bau-kpi-label">' + _val(c.arabicName) + '</span>' +
+          '<span class="bau-kpi-label">' + _esc(_val(c.arabicName)) + '</span>' +
           '<span class="win95-badge' + doneBadge + '">' + pct + '%</span>' +
           '</div>' +
           '<div class="bau-kpi-val">' +
@@ -401,7 +403,7 @@
         ? window.CONFIRMATION_STATUS
         : ['غير مثبتة', 'مثبتة'];
 
-      var count = regSections.length > 0 ? regSections.length : regCourses.length;
+      var count = Math.max(regSections.length, regCourses.length);
       var regHoursCount = 0;
       var rowsHTML = '';
       var cardsHTML = '';
@@ -431,30 +433,30 @@
 
         rowsHTML +=
           '<tr data-status="' + stMeta.key + '" data-search="' + searchStr + '">' +
-          '<td data-label="رقم المادة" class="center">' + _val(rc.no) + '</td>' +
-          '<td data-label="اسم المادة">' + _val(rc.arabicName) + '</td>' +
+          '<td data-label="رقم المادة" class="center">' + _esc(_val(rc.no)) + '</td>' +
+          '<td data-label="اسم المادة">' + _esc(_val(rc.arabicName)) + '</td>' +
           '<td data-label="الساعات" class="center">' + hrs + '</td>' +
-          '<td data-label="الشعبة" class="center">' + _val(rs.id) + '</td>' +
+          '<td data-label="الشعبة" class="center">' + _esc(_val(rs.id)) + '</td>' +
           '<td data-label="الأيام" class="center">' + det.daysHTML + '</td>' +
           '<td data-label="الوقت" class="center" dir="ltr">' + det.timesHTML + '</td>' +
           '<td data-label="المدرس">' + det.instructorsHTML + '</td>' +
           '<td data-label="القاعات">' + det.roomsHTML + '</td>' +
-          '<td data-label="الحالة" class="center"><span class="win95-badge ' + stMeta.cls + '">' + stMeta.label + '</span></td>' +
-          '<td data-label="حالة التسجيل" class="center"><span class="' + confBadgeCls + '">' + confText + '</span></td>' +
+          '<td data-label="الحالة" class="center"><span class="win95-badge ' + stMeta.cls + '">' + _esc(stMeta.label) + '</span></td>' +
+          '<td data-label="حالة التسجيل" class="center"><span class="' + confBadgeCls + '">' + _esc(confText) + '</span></td>' +
           removeCell +
           '</tr>';
 
         cardsHTML +=
           '<div class="bau-course-card" data-status="' + stMeta.key + '" data-search="' + searchStr + '">' +
           '<div class="bau-course-card-head">' +
-          '<div class="bau-course-card-title">' + _val(rc.arabicName) + '</div>' +
-          '<span class="win95-badge ' + stMeta.cls + '">' + stMeta.label + '</span>' +
+          '<div class="bau-course-card-title">' + _esc(_val(rc.arabicName)) + '</div>' +
+          '<span class="win95-badge ' + stMeta.cls + '">' + _esc(stMeta.label) + '</span>' +
           '</div>' +
           '<div class="bau-course-card-meta">' +
-          '<span class="win95-badge">رقم: ' + _val(rc.no) + '</span>' +
+          '<span class="win95-badge">رقم: ' + _esc(_val(rc.no)) + '</span>' +
           '<span class="win95-badge">' + (hrs === 1 ? '1 ساعة' : hrs + ' ساعات') + '</span>' +
-          '<span class="win95-badge">شعبة ' + _val(rs.id) + '</span>' +
-          '<span class="' + confBadgeCls + '">' + confText + '</span>' +
+          '<span class="win95-badge">شعبة ' + _esc(_val(rs.id)) + '</span>' +
+          '<span class="' + confBadgeCls + '">' + _esc(confText) + '</span>' +
           '</div>' +
           '<div class="bau-course-card-body">' +
           '<div class="bau-card-row"><span class="bau-info-label">الأيام:</span><span>' + det.daysInline + '</span></div>' +
@@ -534,7 +536,7 @@
         hybridHTML = '<div class="bau-error-state"><p>لا يوجد أي مواد مسجلة حالياً</p></div>';
       }
 
-      var title = semesterName ? ('المواد المسجلة — ' + semesterName) : 'المواد المسجلة';
+      var title = semesterName ? ('المواد المسجلة — ' + _esc(semesterName)) : 'المواد المسجلة';
       return _card('', title, hoursMeterHTML + timetableHTML + hybridHTML);
     } catch (e) {
       return BAU95.errorCard('المواد المسجلة');
@@ -568,7 +570,7 @@
         btnsHTML +=
           '<button type="button" class="bau-course-btn bau-catalog-card" data-search="' + searchStr + '" ' +
           'onclick="showCourseClasses(' + i + ',\'' + nameArg + '\',' + hrs + ',' + customH + ',' + remH + ')">' +
-          '<span class="bau-catalog-title">' + rawName + '</span>' +
+          '<span class="bau-catalog-title">' + _esc(rawName) + '</span>' +
           '<span class="bau-catalog-meta">' +
           (c.no ? '<span class="bau-catalog-no">' + _esc(_val(c.no)) + '</span>' : '') +
           '<span class="win95-badge bau-catalog-hours">' + hrsLabel + '</span>' +
@@ -646,21 +648,21 @@
 
         rowsHTML +=
           '<tr class="' + (hasConflict ? 'bau-row-conflict' : '') + '" data-status="' + stMeta.key + '" data-search="' + searchStr + '">' +
-          '<td data-label="رقم الشعبة" class="center">' + _val(sec.id) + '</td>' +
+          '<td data-label="رقم الشعبة" class="center">' + _esc(_val(sec.id)) + '</td>' +
           '<td data-label="الساعات" class="center">' + hrs + '</td>' +
           '<td data-label="الأيام" class="center">' + det.daysHTML + '</td>' +
           '<td data-label="الوقت" class="center" dir="ltr">' + det.timesHTML + '</td>' +
           '<td data-label="المدرس">' + det.instructorsHTML + '</td>' +
           '<td data-label="القاعات">' + det.roomsHTML + '</td>' +
-          '<td data-label="الحالة" class="center"><span class="win95-badge ' + stMeta.cls + '">' + stMeta.label + '</span>' + conflictBadge + '</td>' +
+          '<td data-label="الحالة" class="center"><span class="win95-badge ' + stMeta.cls + '">' + _esc(stMeta.label) + '</span>' + conflictBadge + '</td>' +
           '<td data-label="إجراء" class="center">' + actionBtns + '</td>' +
           '</tr>';
 
         cardsHTML +=
           '<div class="bau-course-card' + (hasConflict ? ' bau-card-conflict' : '') + '" data-status="' + stMeta.key + '" data-search="' + searchStr + '">' +
           '<div class="bau-course-card-head">' +
-          '<div class="bau-course-card-title">شعبة ' + _val(sec.id) + '</div>' +
-          '<div><span class="win95-badge ' + stMeta.cls + '">' + stMeta.label + '</span>' + conflictBadge + '</div>' +
+          '<div class="bau-course-card-title">شعبة ' + _esc(_val(sec.id)) + '</div>' +
+          '<div><span class="win95-badge ' + stMeta.cls + '">' + _esc(stMeta.label) + '</span>' + conflictBadge + '</div>' +
           '</div>' +
           '<div class="bau-course-card-meta">' +
           '<span class="win95-badge">' + (hrs === 1 ? '1 ساعة' : hrs + ' ساعات') + '</span>' +
@@ -709,7 +711,7 @@
       '<button type="button" class="bau-btn-outline" onclick="showCourses()">الرجوع لقائمة المواد</button>' +
       '</div>';
 
-    var cardHTML = _card('', _val(courseName) + ' <span class="win95-badge">' + (hrs === 1 ? '1 ساعة' : hrs + ' ساعات') + '</span>', backBar + contentHTML + backBar);
+    var cardHTML = _card('', _esc(_val(courseName)) + ' <span class="win95-badge">' + (hrs === 1 ? '1 ساعة' : hrs + ' ساعات') + '</span>', backBar + contentHTML + backBar);
     if (typeof window.setContentByID === 'function') {
       window.setContentByID('classes', cardHTML);
     } else {

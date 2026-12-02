@@ -3034,6 +3034,17 @@ body.bau-modern button.bau-preset-btn.active,
     max-height: none !important;
     overflow: visible !important;
   }
+
+  body.bau-print-timetable-only .bau-card > .bau-card-body > :not(.bau-tt-section),
+  body.bau-print-timetable-only .bau-student-ribbon,
+  body.bau-print-timetable-only .bau-tt-actions,
+  body.bau-print-timetable-only #courses,
+  body.bau-print-timetable-only #classes {
+    display: none !important;
+  }
+  body.bau-print-timetable-only .bau-tt-section {
+    display: block !important;
+  }
 }
 
 /* ── 16. v1.0.0 Enhancements (Conflicts, Empty State, Timetable Actions, GPA Calc) ─ */
@@ -3118,17 +3129,4 @@ body.bau-modern button.bau-preset-btn.active,
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 10px;
-}
-
-@media print {
-  body.bau-print-timetable-only .bau-card > .bau-card-body > :not(.bau-tt-section),
-  body.bau-print-timetable-only .bau-student-ribbon,
-  body.bau-print-timetable-only .bau-tt-actions,
-  body.bau-print-timetable-only #courses,
-  body.bau-print-timetable-only #classes {
-    display: none !important;
-  }
-  body.bau-print-timetable-only .bau-tt-section {
-    display: block !important;
-  }
 }

@@ -10,6 +10,9 @@
 (function () {
   'use strict';
 
+  if (window.__FET95_PORTAL_APPS_LOADED__) return;
+  window.__FET95_PORTAL_APPS_LOADED__ = true;
+
   const B = window.BAU95;
   if (!B) return;
 
@@ -20,9 +23,9 @@
   function _lines(str) {
     const text = _val(str);
     if (typeof window.replaceLines === 'function') {
-      try { return window.replaceLines(text); } catch (e) {}
+      try { return _esc(window.replaceLines(text)).replace(/&lt;br\s*\/?&gt;/gi, '<br>'); } catch (e) {}
     }
-    return text.replace(/&#13;&#10;|\r?\n/g, '<br>');
+    return _esc(text).replace(/&#13;&#10;|\r?\n/g, '<br>');
   }
 
   function _card(title, body) {
@@ -86,7 +89,7 @@
           '<span class="bau-notice-icon" aria-hidden="true">' + (IC.announcements || APP_IC.bell) + '</span>' +
           '<span>إعلان رسمي</span>' +
         '</div>' +
-        '<span class="bau-notice-date">' + (dateStr || '—') + '</span>' +
+        '<span class="bau-notice-date">' + (_esc(dateStr) || '—') + '</span>' +
       '</div>' +
       '<div class="bau-notice-body">' + _lines(_val(item.text)) + '</div>' +
     '</article>';
@@ -150,8 +153,8 @@
       } catch (e) {}
 
       const extraChips =
-        '<span class="bau-ribbon-chip"><span class="bau-ribbon-chip-label">الحد الأدنى:</span> <strong>' + minH + '</strong></span>' +
-        '<span class="bau-ribbon-chip"><span class="bau-ribbon-chip-label">الحد الأعلى:</span> <strong>' + maxH + '</strong></span>';
+        '<span class="bau-ribbon-chip"><span class="bau-ribbon-chip-label">الحد الأدنى:</span> <strong>' + _esc(minH) + '</strong></span>' +
+        '<span class="bau-ribbon-chip"><span class="bau-ribbon-chip-label">الحد الأعلى:</span> <strong>' + _esc(maxH) + '</strong></span>';
 
       let tilesHTML = '';
       for (let i = 0; i < SERVICE_TILES.length; i++) {
@@ -175,10 +178,10 @@
 
   window.getReportCode = function (index, report) {
     const idxNum = Number(index);
-    const displayNum = isNaN(idxNum) ? _val(index) : (idxNum + 1);
-    return '<a href="actions/showReport?index=' + _esc(_val(index)) + '" target="blank" class="bau-report-link">' +
+    const displayNum = isNaN(idxNum) ? _esc(_val(index)) : (idxNum + 1);
+    return '<a href="actions/showReport?index=' + _esc(_val(index)) + '" target="_blank" rel="noopener noreferrer" class="bau-report-link">' +
       '<span class="bau-report-num">' + displayNum + '</span>' +
-      '<span class="bau-report-name">' + _val(report) + '</span>' +
+      '<span class="bau-report-name">' + _esc(_val(report)) + '</span>' +
       '<span class="bau-report-action">فتح / طباعة ↗</span>' +
     '</a>';
   };
@@ -288,7 +291,7 @@
     let opts = '';
     for (let i = 0; i < specs.length; i++) {
       const sp = specs[i] || {};
-      opts += '<option value="' + _esc(_val(sp.id)) + '">' + _val(sp.name) + '</option>';
+      opts += '<option value="' + _esc(_val(sp.id)) + '">' + _esc(_val(sp.name)) + '</option>';
     }
     return _card('طلبات التحويل',
       '<div class="bau-form-stack">' +

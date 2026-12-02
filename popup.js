@@ -36,21 +36,42 @@
     applyUI(theme, enabled);
   });
 
+  function saveStorage(patch) {
+    chrome.storage.local.set(patch, function () {
+      if (chrome.runtime && chrome.runtime.lastError) {
+        console.warn('[BAU95] storage.set error:', chrome.runtime.lastError.message);
+      }
+    });
+  }
+
   enabledCheckbox.addEventListener('change', function () {
-    chrome.storage.local.set({ bauEnabled: enabledCheckbox.checked });
+    saveStorage({ bauEnabled: enabledCheckbox.checked });
   });
 
   themeLight.addEventListener('change', function () {
     if (themeLight.checked) {
       body.setAttribute('data-theme', 'light');
-      chrome.storage.local.set({ bauTheme: 'light' });
+      saveStorage({ bauTheme: 'light' });
     }
   });
 
   themeDark.addEventListener('change', function () {
     if (themeDark.checked) {
       body.setAttribute('data-theme', 'dark');
-      chrome.storage.local.set({ bauTheme: 'dark' });
+      saveStorage({ bauTheme: 'dark' });
     }
   });
+
+  if (chrome.storage && chrome.storage.onChanged) {
+    chrome.storage.onChanged.addListener(function (changes, areaName) {
+      if (areaName !== 'local') return;
+      const theme = changes.bauTheme
+        ? (changes.bauTheme.newValue === 'dark' ? 'dark' : 'light')
+        : (themeDark.checked ? 'dark' : 'light');
+      const enabled = changes.bauEnabled
+        ? changes.bauEnabled.newValue !== false
+        : enabledCheckbox.checked;
+      applyUI(theme, enabled);
+    });
+  }
 })();
