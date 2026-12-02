@@ -1,5 +1,5 @@
 /* ============================================================
-   FET Portal 95 — Grades & Study Plan Dashboards
+   BAU Portal 95 — Grades & Study Plan Dashboards
    Overrides:
    - window.getStudentSemestersCode()       (كشف العلامات)
    - window.getStudentClassificationsCode() (الخطة المفرغة)
@@ -16,26 +16,9 @@
 
   /* ── Local Helpers ──────────────────────────────────────── */
 
-  let _entityDecoder = null;
-  function _decodeEntities(str) {
-    let out = str;
-    if (typeof document !== 'undefined' && document.createElement) {
-      if (!_entityDecoder) _entityDecoder = document.createElement('textarea');
-      for (let pass = 0; pass < 2; pass++) {
-        if (out.indexOf('&') === -1 && out.indexOf('<') === -1) break;
-        _entityDecoder.innerHTML = out;
-        const decoded = _entityDecoder.value || '';
-        if (decoded === out) break;
-        out = decoded;
-      }
-      return out;
-    }
-    return out.replace(/&nbsp;/gi, ' ');
-  }
-
   function _clean(v) {
     if (v == null) return '';
-    return _decodeEntities(String(v)).replace(/&nbsp;/gi, ' ').replace(/\u00A0/g, ' ').trim();
+    return B.decode(String(v)).replace(/&nbsp;/gi, ' ').replace(/\u00A0/g, ' ').trim();
   }
 
   function _isRemedial(catName) {
@@ -378,6 +361,16 @@
     /* SVG GPA Trend Chart */
     const chartHTML = _renderGpaTrendChart(semesters);
 
+    /* Interactive GPA What-If Calculator */
+    const curGpaNum = _toNum(latestCumGpa);
+    const curHrsNum = _toNum(totalPassedHours);
+    const is100Scale = !isNaN(curGpaNum) && curGpaNum > 5.05;
+    const calcHTML = _renderGpaCalculator(
+      !isNaN(curGpaNum) ? curGpaNum : 0,
+      !isNaN(curHrsNum) ? curHrsNum : 0,
+      is100Scale
+    );
+
     /* Global Controls Bar */
     const viewToggle = typeof B.renderViewToggle === 'function' ? B.renderViewToggle() : '';
     const controlsHTML =
@@ -446,7 +439,114 @@
         '</div>';
     }
 
-    return ribbon + kpiHTML + chartHTML + controlsHTML + accordionsHTML;
+    return ribbon + kpiHTML + chartHTML + calcHTML + controlsHTML + accordionsHTML;
+  };
+
+  function _renderGpaCalculator(curGpa, curHrs, is100Scale) {
+    const scaleAttr = is100Scale ? '100' : '4';
+    const maxGpa = is100Scale ? '100' : '4';
+    const stepGpa = is100Scale ? '0.1' : '0.01';
+    return '<div class="bau-accordion collapsed bau-gpa-calc" data-scale="' + scaleAttr + '">' +
+      '<div class="bau-accordion-head" role="button" tabindex="0" aria-expanded="false">' +
+      '<div class="bau-acc-title-wrap">' +
+      '<span class="bau-accordion-chevron" aria-hidden="true">▾</span>' +
+      '<span class="bau-acc-title">حاسبة المعدل التوقعي (What-If GPA)</span>' +
+      '</div>' +
+      '<div class="bau-acc-meta"><span class="bau-acc-pill">نظام: <strong>' + (is100Scale ? 'مئوي (100)' : 'نقاط (4.0)') + '</strong></span></div>' +
+      '</div>' +
+      '<div class="bau-accordion-body">' +
+      '<div class="bau-gpa-calc-base">' +
+      '<div class="bau-form-group"><label class="bau-form-label" for="bauCalcCurGpa">المعدل التراكمي الحالي:</label><input type="number" id="bauCalcCurGpa" class="bau-input bau-calc-cur-gpa" value="' + curGpa + '" min="0" max="' + maxGpa + '" step="' + stepGpa + '" dir="ltr"></div>' +
+      '<div class="bau-form-group"><label class="bau-form-label" for="bauCalcCurHrs">الساعات المقطوعة حالياً:</label><input type="number" id="bauCalcCurHrs" class="bau-input bau-calc-cur-hrs" value="' + curHrs + '" min="0" max="300" step="1" dir="ltr"></div>' +
+      '</div>' +
+      '<div class="bau-gpa-calc-rows"></div>' +
+      '<div class="bau-gpa-calc-actions">' +
+      '<button type="button" class="bau-btn-sm bau-calc-add-row">+ إضافة مادة</button>' +
+      '</div>' +
+      '<div class="bau-gpa-calc-results">' +
+      '<div class="bau-kpi-card"><span class="bau-kpi-label">المعدل الفصلي المتوقع</span><span class="bau-kpi-val bau-calc-sem-res" dir="ltr">—</span></div>' +
+      '<div class="bau-kpi-card"><span class="bau-kpi-label">المعدل التراكمي المتوقع</span><span class="bau-kpi-val bau-calc-cum-res" dir="ltr">—</span></div>' +
+      '<div class="bau-kpi-card"><span class="bau-kpi-label">التغير المتوقع</span><span class="bau-kpi-val bau-calc-delta-res" dir="ltr">—</span></div>' +
+      '</div>' +
+      '</div>' +
+      '</div>';
+  }
+
+  B.bindGpaCalc = function (root) {
+    const scope = root || document;
+    const calcs = scope.querySelectorAll('.bau-gpa-calc');
+    for (let i = 0; i < calcs.length; i++) {
+      const calc = calcs[i];
+      if (calc.dataset.bauBound) continue;
+      calc.dataset.bauBound = '1';
+
+      const is100 = calc.getAttribute('data-scale') === '100';
+      const rowsWrap = calc.querySelector('.bau-gpa-calc-rows');
+      const curGpaEl = calc.querySelector('.bau-calc-cur-gpa');
+      const curHrsEl = calc.querySelector('.bau-calc-cur-hrs');
+      const semResEl = calc.querySelector('.bau-calc-sem-res');
+      const cumResEl = calc.querySelector('.bau-calc-cum-res');
+      const deltaResEl = calc.querySelector('.bau-calc-delta-res');
+      const addBtn = calc.querySelector('.bau-calc-add-row');
+
+      function recalc() {
+        const curGpa = parseFloat(curGpaEl.value) || 0;
+        const curHrs = parseFloat(curHrsEl.value) || 0;
+        const rows = rowsWrap.querySelectorAll('.bau-gpa-calc-row');
+        let semHrs = 0;
+        let semPts = 0;
+        for (let r = 0; r < rows.length; r++) {
+          const h = parseFloat(rows[r].querySelector('.bau-calc-row-hrs').value) || 0;
+          const g = parseFloat(rows[r].querySelector('.bau-calc-row-grade').value);
+          if (h > 0 && !isNaN(g)) {
+            semHrs += h;
+            semPts += h * g;
+          }
+        }
+        const semGpa = semHrs > 0 ? (semPts / semHrs) : 0;
+        const totalHrs = curHrs + semHrs;
+        const newCum = totalHrs > 0 ? ((curGpa * curHrs + semPts) / totalHrs) : curGpa;
+        const delta = newCum - curGpa;
+        const dec = is100 ? 1 : 2;
+        semResEl.textContent = semHrs > 0 ? semGpa.toFixed(dec) : '—';
+        cumResEl.textContent = totalHrs > 0 ? newCum.toFixed(dec) : '—';
+        deltaResEl.textContent = semHrs > 0 ? ((delta >= 0 ? '+' : '') + delta.toFixed(dec)) : '—';
+        deltaResEl.style.color = delta > 0.001 ? 'var(--success, #007A3D)' : (delta < -0.001 ? 'var(--danger, #A80000)' : '');
+      }
+
+      function addRow() {
+        const row = document.createElement('div');
+        row.className = 'bau-gpa-calc-row';
+        const gradeCtrl = is100
+          ? '<input type="number" class="bau-input bau-calc-row-grade" value="80" min="0" max="100" step="1" dir="ltr" aria-label="العلامة">'
+          : '<select class="bau-select bau-calc-row-grade" aria-label="التقدير">' +
+            '<option value="4">A (4.00)</option><option value="3.75">A- (3.75)</option>' +
+            '<option value="3.5" selected>B+ (3.50)</option><option value="3">B (3.00)</option>' +
+            '<option value="2.75">B- (2.75)</option><option value="2.5">C+ (2.50)</option>' +
+            '<option value="2">C (2.00)</option><option value="1.75">C- (1.75)</option>' +
+            '<option value="1.5">D+ (1.50)</option><option value="1">D (1.00)</option><option value="0">F (0.00)</option>' +
+            '</select>';
+        row.innerHTML =
+          '<input type="number" class="bau-input bau-calc-row-hrs" value="3" min="1" max="6" step="1" dir="ltr" aria-label="الساعات">' +
+          gradeCtrl +
+          '<button type="button" class="bau-btn-sm bau-btn-danger bau-calc-del-row" title="حذف">×</button>';
+        row.querySelector('.bau-calc-row-hrs').addEventListener('input', recalc);
+        row.querySelector('.bau-calc-row-grade').addEventListener('input', recalc);
+        row.querySelector('.bau-calc-row-grade').addEventListener('change', recalc);
+        row.querySelector('.bau-calc-del-row').addEventListener('click', function () {
+          row.remove();
+          recalc();
+        });
+        rowsWrap.appendChild(row);
+        recalc();
+      }
+
+      curGpaEl.addEventListener('input', recalc);
+      curHrsEl.addEventListener('input', recalc);
+      addBtn.addEventListener('click', addRow);
+      addRow();
+      addRow();
+    }
   };
 
   /* ── 2. Study Plan Dashboard (الخطة المفرغة) ────────────── */

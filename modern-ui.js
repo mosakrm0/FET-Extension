@@ -30,6 +30,7 @@
     startFlag: '<svg viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" fill="#FF3D00"/><rect x="9" y="1" width="6" height="6" fill="#00C853"/><rect x="1" y="9" width="6" height="6" fill="#2979FF"/><rect x="9" y="9" width="6" height="6" fill="#FFD600"/></svg>',
     print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5h20v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
     desktop: '<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" fill="#008080" stroke="#000" stroke-width="1.5"/><rect x="8" y="17" width="8" height="3" fill="#C0C0C0" stroke="#000" stroke-width="1.5"/><line x1="5" y1="20" x2="19" y2="20" stroke="#000" stroke-width="2"/></svg>',
+    equalization: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" fill="#E8F5E9" stroke="#000" stroke-width="1.5"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#000080" stroke-width="1.5"/><circle cx="17" cy="17" r="3" fill="#FFD54F" stroke="#000" stroke-width="1.2"/></svg>',
     computer: '<svg viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="26" fill="#C0C0C0" stroke="#000" stroke-width="2"/><rect x="10" y="10" width="28" height="18" fill="#008080" stroke="#000" stroke-width="1.5"/><rect x="18" y="32" width="12" height="5" fill="#808080" stroke="#000" stroke-width="2"/><rect x="10" y="37" width="28" height="5" fill="#C0C0C0" stroke="#000" stroke-width="2"/><circle cx="24" cy="19" r="4" fill="#FFD54F" stroke="#000" stroke-width="1.5"/></svg>'
   };
 
@@ -326,6 +327,7 @@
     '  <div class="win95-start-banner"><span>BAU 95</span></div>' +
     '  <div class="win95-start-list">' +
     startItemsHTML +
+    '    <button type="button" class="win95-start-item" id="bauStartEq" data-fn="showEqualizationForm"' + (typeof window.showEqualizationForm === 'function' ? '' : ' hidden') + '><span class="win95-start-item-icon">' + IC.equalization + '</span><span>معادلة مواد دبلوم</span></button>' +
     '    <div class="win95-start-sep"></div>' +
     '    <button type="button" class="win95-start-item" id="bauStartPrint"><span class="win95-start-item-icon">' + IC.print + '</span><span>طباعة الصفحة</span></button>' +
     '    <button type="button" class="win95-start-item" id="bauStartTheme"><span>تبديل المظهر (نهاري / ليلي)</span></button>' +
@@ -426,7 +428,45 @@
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') _closeStartMenu();
+    if (e.key === 'Escape') {
+      if (!startMenu.hidden) {
+        _closeStartMenu();
+        return;
+      }
+      const active = document.activeElement;
+      if (active && active.matches && active.matches('.bau-global-search, .bau-marks-filter, .bau-courses-filter') && active.value) {
+        active.value = '';
+        active.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      return;
+    }
+
+    const active = document.activeElement;
+    const isTyping = active && (
+      active.tagName === 'INPUT' ||
+      active.tagName === 'TEXTAREA' ||
+      active.tagName === 'SELECT' ||
+      active.isContentEditable
+    );
+    if (isTyping) return;
+
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const ws = document.getElementById('workspace');
+      const searchEl = ws ? ws.querySelector('.bau-global-search, .bau-marks-filter, .bau-courses-filter') : null;
+      if (searchEl && searchEl.offsetParent !== null) {
+        e.preventDefault();
+        searchEl.focus();
+      }
+      return;
+    }
+
+    if (e.altKey && !e.ctrlKey && !e.metaKey && e.key >= '1' && e.key <= '9') {
+      const idx = parseInt(e.key, 10) - 1;
+      if (NAV[idx]) {
+        e.preventDefault();
+        _navigateTo(NAV[idx].fn);
+      }
+    }
   });
 
   function _navigateTo(fnName) {
@@ -763,6 +803,25 @@
         if (head) head.setAttribute('aria-expanded', 'true');
       }
     }
+
+    // Empty-state "No results" feedback
+    let totalVisible = 0;
+    const checkItems = rows.length > 0 ? rows : cards;
+    for (let i = 0; i < checkItems.length; i++) {
+      if (checkItems[i].style.display !== 'none') totalVisible++;
+    }
+    let noResEl = scope.querySelector('.bau-no-results');
+    if (isFiltering && checkItems.length > 0 && totalVisible === 0) {
+      if (!noResEl) {
+        noResEl = document.createElement('div');
+        noResEl.className = 'bau-no-results';
+        noResEl.textContent = 'لا توجد نتائج مطابقة للبحث.';
+        scope.appendChild(noResEl);
+      }
+      noResEl.style.display = '';
+    } else if (noResEl) {
+      noResEl.style.display = 'none';
+    }
   }
 
   function _copyToClipboard(text, btn) {
@@ -997,9 +1056,25 @@
         const q = (this.value || '').trim().toLowerCase();
         const scope = this.closest('.bau-card-body') || this.closest('.bau-card') || container;
         const items = scope.querySelectorAll('.bau-course-btn, .bau-catalog-card');
+        let visibleCount = 0;
         for (let b = 0; b < items.length; b++) {
           const text = (items[b].getAttribute('data-search') || items[b].textContent || '').toLowerCase();
-          items[b].style.display = (!q || text.indexOf(q) > -1) ? '' : 'none';
+          const show = !q || text.indexOf(q) > -1;
+          items[b].style.display = show ? '' : 'none';
+          if (show) visibleCount++;
+        }
+        const grid = scope.querySelector('.bau-courses-grid') || scope;
+        let noResEl = grid.querySelector('.bau-no-results');
+        if (q && items.length > 0 && visibleCount === 0) {
+          if (!noResEl) {
+            noResEl = document.createElement('div');
+            noResEl.className = 'bau-no-results';
+            noResEl.textContent = 'لا توجد مواد مطابقة للبحث.';
+            grid.appendChild(noResEl);
+          }
+          noResEl.style.display = '';
+        } else if (noResEl) {
+          noResEl.style.display = 'none';
         }
       });
     }
@@ -1022,12 +1097,30 @@
         this.classList.add('active');
       });
     }
+
+    if (window.BAU95 && typeof window.BAU95.bindGpaCalc === 'function') {
+      window.BAU95.bindGpaCalc(container);
+    }
+    if (window.BAU95 && typeof window.BAU95.bindTimetableActions === 'function') {
+      window.BAU95.bindTimetableActions(container);
+    }
   }
 
   /* Expose shared global BAU95 namespace */
   window.BAU95 = {
     esc: _esc,
     val: _val,
+    decode: _decode,
+    card: function (blockId, title, content) {
+      if (typeof window.getBlockCode === 'function') {
+        return window.getBlockCode(blockId || '', title, content);
+      }
+      const idAttr = blockId ? ' id="' + _esc(blockId) + '"' : '';
+      return '<div' + idAttr + ' class="bau-card">' +
+        '<div class="bau-card-header"><h2>' + _val(title) + '</h2></div>' +
+        '<div class="bau-card-body">' + _val(content) + '</div>' +
+        '</div>';
+    },
     IC: IC,
     errorCard: _errorCard,
     getViewMode: getViewMode,
@@ -1144,5 +1237,5 @@
     });
   };
 
-  console.log('[FET95] Win95 Remastered Desktop OS core loaded ✅');
+  console.log('[BAU95] Win95 Remastered Desktop OS core loaded ✅');
 })();

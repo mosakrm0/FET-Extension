@@ -1,5 +1,5 @@
 /* ============================================================
-   FET Portal 95 — Content Script (Isolated World)
+   BAU Portal 95 — Content Script (Isolated World)
    Bridges chrome.storage.local <-> page MAIN world
    Injects Tajawal font + modern-ui.js when enabled
    ============================================================ */
@@ -130,6 +130,9 @@
           document.documentElement.setAttribute('data-fet95-disabled', 'true');
           if (styleLink) styleLink.disabled = true;
           if (document.body) document.body.classList.remove('bau-modern');
+          if (assetsInjected) {
+            window.location.reload();
+          }
         }
         return;
       }

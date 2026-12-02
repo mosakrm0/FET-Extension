@@ -1,5 +1,5 @@
 /* ============================================================
-   FET Portal 95 — Popup Script
+   BAU Portal 95 — Popup Script
    Persists bauTheme and bauEnabled to chrome.storage.local
    ============================================================ */
 (function () {

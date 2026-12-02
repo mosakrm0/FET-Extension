@@ -3035,3 +3035,100 @@ body.bau-modern button.bau-preset-btn.active,
     overflow: visible !important;
   }
 }
+
+/* ── 16. v1.0.0 Enhancements (Conflicts, Empty State, Timetable Actions, GPA Calc) ─ */
+.bau-no-results {
+  margin: 12px 0;
+  padding: 14px 16px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--win-well);
+  border: 1px solid var(--bevel-shadow);
+  box-shadow: inset 1px 1px 0 var(--bevel-dark), 1px 1px 0 var(--bevel-light);
+}
+
+.win95-badge-conflict {
+  background: #FFF3CD;
+  color: #856404;
+  border-color: #B8860B;
+}
+
+[data-theme="dark"] .win95-badge-conflict {
+  background: #4A3800;
+  color: #FFD54F;
+  border-color: #B8860B;
+}
+
+.bau-row-conflict {
+  background: rgba(255, 193, 7, 0.12) !important;
+}
+
+.bau-card-conflict {
+  border-color: #B8860B;
+  box-shadow: inset 0 0 0 1px rgba(184, 134, 11, 0.35);
+}
+
+.bau-tt-header-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.bau-tt-header-bar .bau-form-section-title {
+  margin-bottom: 0;
+}
+
+.bau-tt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bau-gpa-calc-base {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.bau-gpa-calc-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.bau-gpa-calc-row {
+  display: grid;
+  grid-template-columns: 90px 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.bau-gpa-calc-actions {
+  margin-bottom: 12px;
+}
+
+.bau-gpa-calc-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+@media print {
+  body.bau-print-timetable-only .bau-card > .bau-card-body > :not(.bau-tt-section),
+  body.bau-print-timetable-only .bau-student-ribbon,
+  body.bau-print-timetable-only .bau-tt-actions,
+  body.bau-print-timetable-only #courses,
+  body.bau-print-timetable-only #classes {
+    display: none !important;
+  }
+  body.bau-print-timetable-only .bau-tt-section {
+    display: block !important;
+  }
+}

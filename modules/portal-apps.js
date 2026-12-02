@@ -1,5 +1,5 @@
 /* ============================================================
-   FET Portal 95 — Portal Apps Module
+   BAU Portal 95 — Portal Apps Module
    Upgrades & overrides remaining portal apps:
    1. Announcements & Smart Card (getBankInfoFormCode, getAnnouncementCode)
    2. Services & Reports (getStudentInfoCodeForServices, getReportCode)
@@ -26,13 +26,7 @@
   }
 
   function _card(title, body) {
-    if (typeof window.getBlockCode === 'function') {
-      return window.getBlockCode('', title, body);
-    }
-    return '<div class="bau-card">' +
-      '<div class="bau-card-header"><h2>' + _val(title) + '</h2></div>' +
-      '<div class="bau-card-body">' + _val(body) + '</div>' +
-      '</div>';
+    return B.card('', title, body);
   }
 
   /* ── Retro Win95 Inline SVG Icons for Services & Notices ── */

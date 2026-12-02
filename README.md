@@ -15,8 +15,8 @@ A lightweight, zero-dependency Chrome Extension that transforms the legacy stude
 * **Classic Light & Win95 Night Dark Modes:** Switch seamlessly between Classic Win95 Light and Win95 Night Dark, synced live across all open portal tabs via `chrome.storage.local`.
 * **One-Click Enable/Disable:** Toggle the Windows 95 UI on or off anytime from the extension's Win95 Properties popup.
 * **Full Portal Coverage & Enhancements:**
-  * Overrides all core portal screens, including **Registration** (segmented Win95 plan progress bars, searchable courses grid, responsive section/registered tables) and **Diploma Equalization**.
-  * Client-side quick search/filter on long study plans and grade tables, one-click Student ID copy, and clean `@media print` transcript styling.
+  * Overrides all core portal screens, including **Registration** (segmented Win95 plan progress bars, searchable courses grid, time-conflict detection, live weekly timetable with Print & `.ics` calendar export, responsive section/registered tables) and **Diploma Equalization** (also accessible from the Start Menu when available).
+  * **Interactive What-If GPA Calculator** inside the Grades dashboard, plus client-side quick search/filter (`/` to focus, `Esc` to clear, `Alt+1..9` tab switching), one-click Student ID copy, and clean `@media print` transcript styling.
   * Null-safe `sendRMIRequest` patch and `doOnLoad()` startup re-render so sections load instantly without requiring a page refresh.
 * **Fully Responsive:** Adapts cleanly across wide desktops, laptops, tablets (`<= 1024px`), and mobile screens (`<= 640px` touch-friendly controls and `16px` inputs; `<= 520px` stacked labeled grade cards).
 

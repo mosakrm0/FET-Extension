@@ -10,17 +10,22 @@
   window.__FET95_BOOTSTRAPPED__ = true;
 
   if (!window.BAU95) {
-    console.warn('[FET95] window.BAU95 not found; skipping bootstrap.');
+    console.warn('[BAU95] window.BAU95 not found; skipping bootstrap.');
     return;
+  }
+
+  const eqItem = document.getElementById('bauStartEq');
+  if (eqItem && typeof window.showEqualizationForm === 'function') {
+    eqItem.hidden = false;
   }
 
   if (typeof window.doOnLoad === 'function') {
     try {
       window.doOnLoad();
     } catch (e) {
-      console.error('[FET95] doOnLoad error:', e);
+      console.error('[BAU95] doOnLoad error:', e);
     }
   }
 
-  console.log('[FET95] Win95 Remastered Desktop OS & modules bootstrapped ✅');
+  console.log('[BAU95] Win95 Remastered Desktop OS & modules bootstrapped ✅');
 })();

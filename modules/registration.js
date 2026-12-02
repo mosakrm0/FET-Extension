@@ -10,36 +10,23 @@
 (function () {
   'use strict';
 
-  var BAU95 = window.BAU95;
+  const BAU95 = window.BAU95;
   if (!BAU95) return;
 
-  var _esc = BAU95.esc;
-  var _val = BAU95.val;
+  const _esc = BAU95.esc;
+  const _val = BAU95.val;
+  const _decodeText = BAU95.decode;
+  const _card = BAU95.card;
 
-  var DAY_NAMES = {
-    1: { short: 'ح', full: 'الأحد' },
-    2: { short: 'ن', full: 'الإثنين' },
-    3: { short: 'ث', full: 'الثلاثاء' },
-    4: { short: 'ر', full: 'الأربعاء' },
-    5: { short: 'خ', full: 'الخميس' },
-    6: { short: 'س', full: 'السبت' },
-    7: { short: 'ج', full: 'الجمعة' }
+  const DAY_NAMES = {
+    1: { short: 'ح', full: 'الأحد', ics: 'SU' },
+    2: { short: 'ن', full: 'الإثنين', ics: 'MO' },
+    3: { short: 'ث', full: 'الثلاثاء', ics: 'TU' },
+    4: { short: 'ر', full: 'الأربعاء', ics: 'WE' },
+    5: { short: 'خ', full: 'الخميس', ics: 'TH' },
+    6: { short: 'س', full: 'السبت', ics: 'SA' },
+    7: { short: 'ج', full: 'الجمعة', ics: 'FR' }
   };
-
-  var _decEl = null;
-
-  /* Decode HTML numeric entities (from legacy BAU RMI) into plain text for search attributes */
-  function _decodeText(str) {
-    var s = _val(str);
-    if (!s || s.indexOf('&') === -1) return s;
-    try {
-      if (!_decEl) _decEl = document.createElement('textarea');
-      _decEl.innerHTML = s;
-      return _decEl.value || s;
-    } catch (e) {
-      return s;
-    }
-  }
 
   /* Escape a string for safe embedding inside a single-quoted JS string inside a double-quoted HTML attribute */
   function _jsAttr(str) {
@@ -72,15 +59,39 @@
     return _pad2(h) + ':' + _pad2(m);
   }
 
-  function _card(blockId, title, content) {
-    if (typeof window.getBlockCode === 'function') {
-      return window.getBlockCode(blockId || '', title, content);
+  function _timeToMin(h, m) {
+    return (Number(h) || 0) * 60 + (Number(m) || 0);
+  }
+
+  function _findTimeConflicts(section, regCourses, regSections) {
+    const secTimes = Array.isArray(section && section.times) ? section.times : [];
+    if (secTimes.length === 0 || !Array.isArray(regSections) || regSections.length === 0) return [];
+    const conflicts = [];
+    for (let i = 0; i < secTimes.length; i++) {
+      const tA = secTimes[i] || {};
+      const dayA = Number(tA.day);
+      const startA = _timeToMin(tA.startHour, tA.startMinute);
+      const endA = _timeToMin(tA.endHour, tA.endMinute);
+      if (!dayA || endA <= startA) continue;
+
+      for (let j = 0; j < regSections.length; j++) {
+        const rs = regSections[j] || {};
+        const rc = regCourses[j] || {};
+        const rTimes = Array.isArray(rs.times) ? rs.times : [];
+        for (let k = 0; k < rTimes.length; k++) {
+          const tB = rTimes[k] || {};
+          if (Number(tB.day) !== dayA) continue;
+          const startB = _timeToMin(tB.startHour, tB.startMinute);
+          const endB = _timeToMin(tB.endHour, tB.endMinute);
+          if (endB <= startB) continue;
+          if (startA < endB && startB < endA) {
+            const cName = _decodeText(rc.arabicName || rc.no || ('مادة #' + (j + 1)));
+            if (conflicts.indexOf(cName) === -1) conflicts.push(cName);
+          }
+        }
+      }
     }
-    var idAttr = blockId ? ' id="' + _esc(blockId) + '"' : '';
-    return '<div' + idAttr + ' class="bau-card">' +
-      '<div class="bau-card-header"><h2>' + _val(title) + '</h2></div>' +
-      '<div class="bau-card-body">' + _val(content) + '</div>' +
-      '</div>';
+    return conflicts;
   }
 
   function _statusMeta(status) {
@@ -213,12 +224,106 @@
         '</div>';
     }
 
-    var gridCls = 'bau-timetable' + (activeDays.length >= 6 ? ' bau-timetable-6' : '');
+    const gridCls = 'bau-timetable' + (activeDays.length >= 6 ? ' bau-timetable-6' : '');
     return '<div class="bau-tt-section">' +
+      '<div class="bau-tt-header-bar">' +
       '<div class="bau-form-section-title">الجدول الأسبوعي المباشر</div>' +
+      '<div class="bau-tt-actions">' +
+      '<button type="button" class="bau-btn-sm bau-print-tt-btn">طباعة الجدول</button>' +
+      '<button type="button" class="bau-btn-sm bau-export-ics-btn">تصدير تقويم (.ics)</button>' +
+      '</div>' +
+      '</div>' +
       '<div class="' + gridCls + '">' + colsHTML + '</div>' +
       '</div>';
   }
+
+  function _icsPad(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function _exportTimetableICS() {
+    const regCourses = _safeCall('getRegisteredCourses', []);
+    const regSections = _safeCall('getRegisteredSections', []);
+    if (!Array.isArray(regSections) || regSections.length === 0) return;
+
+    const now = new Date();
+    const baseDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const dtStamp = now.getUTCFullYear() + _icsPad(now.getUTCMonth() + 1) + _icsPad(now.getUTCDate()) + 'T' +
+      _icsPad(now.getUTCHours()) + _icsPad(now.getUTCMinutes()) + _icsPad(now.getUTCSeconds()) + 'Z';
+
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//BAU Portal 95//Schedule Export//AR',
+      'CALSCALE:GREGORIAN'
+    ];
+
+    for (let i = 0; i < regSections.length; i++) {
+      const rc = regCourses[i] || {};
+      const rs = regSections[i] || {};
+      const times = Array.isArray(rs.times) ? rs.times : [];
+      const rms = Array.isArray(rs.rooms) ? rs.rooms : [];
+      const summary = _decodeText(rc.arabicName || rc.no || 'محاضرة') + (rs.id ? ' (شعبة ' + _val(rs.id) + ')' : '');
+
+      for (let j = 0; j < times.length; j++) {
+        const t = times[j] || {};
+        const dayMeta = DAY_NAMES[Number(t.day)];
+        if (!dayMeta || !dayMeta.ics) continue;
+        const jsDayMap = { 1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 6, 7: 5 };
+        const targetDow = jsDayMap[Number(t.day)];
+        const diff = (targetDow - baseDate.getDay() + 7) % 7;
+        const evDate = new Date(baseDate.getTime() + diff * 86400000);
+        const ymd = evDate.getFullYear() + _icsPad(evDate.getMonth() + 1) + _icsPad(evDate.getDate());
+        const dtStart = ymd + 'T' + _pad2(t.startHour) + _pad2(t.startMinute) + '00';
+        const dtEnd = ymd + 'T' + _pad2(t.endHour) + _pad2(t.endMinute) + '00';
+        const room = _decodeText((rms[j] && rms[j].arabicName) || (rms[0] && rms[0].arabicName) || '');
+
+        lines.push('BEGIN:VEVENT');
+        lines.push('UID:bau95-' + i + '-' + j + '-' + Date.now() + '@bau.edu.jo');
+        lines.push('DTSTAMP:' + dtStamp);
+        lines.push('DTSTART:' + dtStart);
+        lines.push('DTEND:' + dtEnd);
+        lines.push('RRULE:FREQ=WEEKLY;BYDAY=' + dayMeta.ics);
+        lines.push('SUMMARY:' + summary.replace(/[\r\n,;]/g, ' '));
+        if (room) lines.push('LOCATION:' + room.replace(/[\r\n,;]/g, ' '));
+        lines.push('END:VEVENT');
+      }
+    }
+
+    lines.push('END:VCALENDAR');
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'bau-schedule.ics';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  BAU95.bindTimetableActions = function (root) {
+    const scope = root || document;
+    const printBtn = scope.querySelector('.bau-print-tt-btn');
+    if (printBtn && !printBtn.dataset.bauBound) {
+      printBtn.dataset.bauBound = '1';
+      printBtn.addEventListener('click', function () {
+        document.body.classList.add('bau-print-timetable-only');
+        const cleanup = function () {
+          document.body.classList.remove('bau-print-timetable-only');
+          window.removeEventListener('afterprint', cleanup);
+        };
+        window.addEventListener('afterprint', cleanup);
+        window.print();
+        setTimeout(cleanup, 1500);
+      });
+    }
+    const icsBtn = scope.querySelector('.bau-export-ics-btn');
+    if (icsBtn && !icsBtn.dataset.bauBound) {
+      icsBtn.dataset.bauBound = '1';
+      icsBtn.addEventListener('click', _exportTimetableICS);
+    }
+  };
 
   /* ── 1. Student Info Ribbon (with Min & Max Hours KPI pills) ── */
   window.getStudentInfoCode = function () {
@@ -502,16 +607,24 @@
     if (sections.length === 0) {
       contentHTML = '<div class="bau-error-state"><p>لا يوجد شعب مطروحة من هذه المادة</p></div>';
     } else {
-      var okCount = 0;
-      var closedCount = 0;
-      var canceledCount = 0;
-      var rowsHTML = '';
-      var cardsHTML = '';
+      const regCourses = _safeCall('getRegisteredCourses', []);
+      const regSections = _safeCall('getRegisteredSections', []);
+      let okCount = 0;
+      let closedCount = 0;
+      let canceledCount = 0;
+      let rowsHTML = '';
+      let cardsHTML = '';
 
-      for (var i = 0; i < sections.length; i++) {
-        var sec = sections[i] || {};
-        var det = _formatSectionDetails(sec);
-        var stMeta = _statusMeta(sec.status);
+      for (let i = 0; i < sections.length; i++) {
+        const sec = sections[i] || {};
+        const det = _formatSectionDetails(sec);
+        const stMeta = _statusMeta(sec.status);
+        const conflicts = _findTimeConflicts(sec, regCourses, regSections);
+        const hasConflict = conflicts.length > 0;
+        const conflictTitle = hasConflict ? ('تعارض مع: ' + conflicts.join('، ')) : '';
+        const conflictBadge = hasConflict
+          ? ' <span class="win95-badge win95-badge-conflict" title="' + _esc(conflictTitle) + '">تعارض وقت</span>'
+          : '';
 
         if (stMeta.code === 1) okCount++;
         else if (stMeta.code === 3) closedCount++;
@@ -532,22 +645,22 @@
         ).toLowerCase());
 
         rowsHTML +=
-          '<tr data-status="' + stMeta.key + '" data-search="' + searchStr + '">' +
+          '<tr class="' + (hasConflict ? 'bau-row-conflict' : '') + '" data-status="' + stMeta.key + '" data-search="' + searchStr + '">' +
           '<td data-label="رقم الشعبة" class="center">' + _val(sec.id) + '</td>' +
           '<td data-label="الساعات" class="center">' + hrs + '</td>' +
           '<td data-label="الأيام" class="center">' + det.daysHTML + '</td>' +
           '<td data-label="الوقت" class="center" dir="ltr">' + det.timesHTML + '</td>' +
           '<td data-label="المدرس">' + det.instructorsHTML + '</td>' +
           '<td data-label="القاعات">' + det.roomsHTML + '</td>' +
-          '<td data-label="الحالة" class="center"><span class="win95-badge ' + stMeta.cls + '">' + stMeta.label + '</span></td>' +
+          '<td data-label="الحالة" class="center"><span class="win95-badge ' + stMeta.cls + '">' + stMeta.label + '</span>' + conflictBadge + '</td>' +
           '<td data-label="إجراء" class="center">' + actionBtns + '</td>' +
           '</tr>';
 
         cardsHTML +=
-          '<div class="bau-course-card" data-status="' + stMeta.key + '" data-search="' + searchStr + '">' +
+          '<div class="bau-course-card' + (hasConflict ? ' bau-card-conflict' : '') + '" data-status="' + stMeta.key + '" data-search="' + searchStr + '">' +
           '<div class="bau-course-card-head">' +
           '<div class="bau-course-card-title">شعبة ' + _val(sec.id) + '</div>' +
-          '<span class="win95-badge ' + stMeta.cls + '">' + stMeta.label + '</span>' +
+          '<div><span class="win95-badge ' + stMeta.cls + '">' + stMeta.label + '</span>' + conflictBadge + '</div>' +
           '</div>' +
           '<div class="bau-course-card-meta">' +
           '<span class="win95-badge">' + (hrs === 1 ? '1 ساعة' : hrs + ' ساعات') + '</span>' +
