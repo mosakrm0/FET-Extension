@@ -20,10 +20,27 @@
   }
 
   if (typeof window.doOnLoad === 'function') {
-    try {
-      window.doOnLoad();
-    } catch (e) {
-      console.error('[BAU95] doOnLoad error:', e);
+    const origDoOnLoad = window.doOnLoad;
+    let didRun = false;
+    window.doOnLoad = function () {
+      didRun = true;
+      return origDoOnLoad.apply(this, arguments);
+    };
+
+    const runDoOnLoad = function () {
+      try {
+        window.doOnLoad();
+      } catch (e) {
+        console.error('[BAU95] doOnLoad error:', e);
+      }
+    };
+
+    if (document.readyState === 'complete') {
+      runDoOnLoad();
+    } else {
+      window.addEventListener('load', function () {
+        if (!didRun) runDoOnLoad();
+      }, { once: true });
     }
   }
 

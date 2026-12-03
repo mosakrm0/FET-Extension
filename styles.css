@@ -80,6 +80,12 @@
   --qa-q-bg: #F5F7FB;
   --qa-a-bg: #F3FAF4;
   --notice-head-bg: #D4D0C8;
+
+  --conflict-badge-bg: #FFF3CD;
+  --conflict-badge-text: #856404;
+  --conflict-border: #B8860B;
+  --conflict-row-bg: rgba(255, 193, 7, 0.14);
+  --conflict-card-glow: rgba(184, 134, 11, 0.35);
 }
 
 [data-theme="dark"] {
@@ -153,6 +159,12 @@
   --qa-q-bg: #1E2530;
   --qa-a-bg: #18281E;
   --notice-head-bg: #363636;
+
+  --conflict-badge-bg: #4A3800;
+  --conflict-badge-text: #FFD54F;
+  --conflict-border: #D4A017;
+  --conflict-row-bg: rgba(255, 193, 7, 0.16);
+  --conflict-card-glow: rgba(255, 213, 79, 0.35);
 }
 
 /* ── 2. Base Reset ────────────────────────────────────────── */
@@ -702,16 +714,22 @@ body.bau-modern table[border="1"] td[bgcolor] {
   color: var(--primary);
 }
 
-.bau-table tbody td,
-body.bau-modern table[border="1"] tr:not(:first-child) td {
+.bau-table tbody td {
   padding: 9px 12px !important;
   border: 1px solid var(--border) !important;
   color: var(--text) !important;
   vertical-align: middle !important;
 }
 
-.bau-table tbody td.center,
+.bau-table tbody td.center {
+  text-align: center;
+}
+
 body.bau-modern table[border="1"] tr:not(:first-child) td {
+  padding: 9px 12px !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text) !important;
+  vertical-align: middle !important;
   text-align: center;
 }
 
@@ -840,8 +858,7 @@ body.bau-modern input[type="number"],
 body.bau-modern textarea,
 body.bau-modern select,
 .bau-input,
-.bau-select,
-.bau-textarea {
+.bau-select {
   width: 100%;
   padding: 7px 10px !important;
   background: var(--input-bg) !important;
@@ -868,6 +885,18 @@ body.bau-modern select[dir="ltr"] {
 }
 
 .bau-textarea {
+  width: 100%;
+  padding: 7px 10px !important;
+  background: var(--input-bg) !important;
+  color: var(--text) !important;
+  font-family: var(--font-family) !important;
+  font-size: 13px !important;
+  border-top: 2px solid var(--bevel-shadow) !important;
+  border-right: 2px solid var(--bevel-light) !important;
+  border-bottom: 2px solid var(--bevel-light) !important;
+  border-left: 2px solid var(--bevel-shadow) !important;
+  box-shadow: inset 1px 1px 0 var(--bevel-dark) !important;
+  direction: rtl;
   min-height: 120px;
   resize: vertical;
 }
@@ -975,6 +1004,7 @@ body.bau-modern select[dir="ltr"] {
 .bau-report-link {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
   padding: 9px 12px;
   margin-bottom: 6px;
@@ -2746,10 +2776,6 @@ body.bau-modern button.bau-preset-btn.active,
   gap: 8px;
 }
 
-.bau-report-link {
-  justify-content: space-between;
-}
-
 .bau-report-name {
   flex: 1;
   min-width: 0;
@@ -3061,24 +3087,19 @@ body.bau-modern button.bau-preset-btn.active,
 }
 
 .win95-badge-conflict {
-  background: #FFF3CD;
-  color: #856404;
-  border-color: #B8860B;
+  background: var(--conflict-badge-bg);
+  color: var(--conflict-badge-text);
+  border-color: var(--conflict-border);
 }
 
-[data-theme="dark"] .win95-badge-conflict {
-  background: #4A3800;
-  color: #FFD54F;
-  border-color: #B8860B;
-}
-
+.bau-table tbody tr.bau-row-conflict,
 .bau-row-conflict {
-  background: rgba(255, 193, 7, 0.12) !important;
+  background: var(--conflict-row-bg);
 }
 
 .bau-card-conflict {
-  border-color: #B8860B;
-  box-shadow: inset 0 0 0 1px rgba(184, 134, 11, 0.35);
+  border-color: var(--conflict-border);
+  box-shadow: inset 0 0 0 1px var(--conflict-card-glow);
 }
 
 .bau-tt-header-bar {
@@ -3115,10 +3136,32 @@ body.bau-modern button.bau-preset-btn.active,
 }
 
 .bau-gpa-calc-row {
-  display: grid;
-  grid-template-columns: 90px 1fr auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+}
+
+.bau-gpa-calc-row .bau-calc-row-hrs {
+  width: 82px;
+  flex: 0 0 82px;
+}
+
+.bau-gpa-calc-row .bau-calc-row-grade,
+.bau-gpa-calc-row .bau-calc-row-old-grade {
+  flex: 1 1 130px;
+  min-width: 115px;
+}
+
+.bau-calc-rep-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .bau-gpa-calc-actions {
@@ -3139,4 +3182,16 @@ body.bau-modern button.bau-preset-btn.active,
   background: var(--win-well-alt);
   border: 1px solid var(--bevel-shadow);
   border-inline-start: 3px solid var(--danger, #A80000);
+}
+
+/* ── 17. Reduced Motion Accessibility ─────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

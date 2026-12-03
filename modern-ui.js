@@ -16,22 +16,22 @@
 
   /* ── Colorful Retro 32px/16px SVG Icons ─────────────────── */
   const IC = {
-    announcements: '<svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" fill="#FFD54F" stroke="#000" stroke-width="1.5"/><path d="M13.73 21a2 2 0 0 1-3.46 0" fill="none" stroke="#000" stroke-width="1.5"/></svg>',
-    payment: '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" fill="#81C784" stroke="#000" stroke-width="1.5"/><rect x="2" y="8" width="20" height="3" fill="#000080"/><rect x="5" y="14" width="6" height="2" fill="#FFD54F"/></svg>',
-    register: '<svg viewBox="0 0 24 24"><path d="M5 4h14v17H5z" fill="#FFF" stroke="#000" stroke-width="1.5"/><rect x="8" y="2" width="8" height="4" fill="#D2B48C" stroke="#000" stroke-width="1.5"/><path d="M8 13l2.5 2.5L16 10" fill="none" stroke="#007A3D" stroke-width="2"/></svg>',
-    plan: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" fill="#4FC3F7" stroke="#000" stroke-width="1.5"/><rect x="13" y="3" width="8" height="8" fill="#FFD54F" stroke="#000" stroke-width="1.5"/><rect x="3" y="13" width="8" height="8" fill="#81C784" stroke="#000" stroke-width="1.5"/><rect x="13" y="13" width="8" height="8" fill="#E57373" stroke="#000" stroke-width="1.5"/></svg>',
-    grades: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" fill="#FFF" stroke="#000" stroke-width="1.5"/><rect x="6" y="13" width="3" height="5" fill="#E57373"/><rect x="10.5" y="9" width="3" height="9" fill="#FFD54F"/><rect x="15" y="6" width="3" height="12" fill="#007A3D"/></svg>',
-    services: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#B0BEC5" stroke="#000" stroke-width="1.5"/><circle cx="12" cy="12" r="3" fill="#FFF" stroke="#000" stroke-width="1.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="#000" stroke-width="2"/></svg>',
-    questions: '<svg viewBox="0 0 24 24"><path d="M21 15H7l-4 4V4h18z" fill="#FFF59D" stroke="#000" stroke-width="1.5"/><line x1="7" y1="8" x2="17" y2="8" stroke="#000080" stroke-width="1.5"/><line x1="7" y1="11.5" x2="14" y2="11.5" stroke="#000080" stroke-width="1.5"/></svg>',
-    password: '<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" fill="#FFD54F" stroke="#000" stroke-width="1.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#000" stroke-width="2"/><circle cx="12" cy="15.5" r="1.5" fill="#000"/></svg>',
-    transfer: '<svg viewBox="0 0 24 24"><rect x="2" y="4" width="9" height="11" fill="#90CAF9" stroke="#000" stroke-width="1.5"/><rect x="13" y="9" width="9" height="11" fill="#A5D6A7" stroke="#000" stroke-width="1.5"/><path d="M11 7h5l-2-2M13 17H8l2 2" fill="none" stroke="#000" stroke-width="1.5"/></svg>',
-    logout: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="10" height="18" fill="#E57373" stroke="#000" stroke-width="1.5"/><path d="M13 12h8m-3-3l3 3-3 3" fill="none" stroke="#000" stroke-width="2"/></svg>',
-    univ: '<svg viewBox="0 0 24 24"><path d="M2 20h20M4 20V10M20 20V10M12 2L2 8h20L12 2z" fill="#E0E0E0" stroke="#000" stroke-width="1.5"/><path d="M8 11v6M12 11v6M16 11v6" stroke="#000080" stroke-width="2"/></svg>',
-    startFlag: '<svg viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" fill="#FF3D00"/><rect x="9" y="1" width="6" height="6" fill="#00C853"/><rect x="1" y="9" width="6" height="6" fill="#2979FF"/><rect x="9" y="9" width="6" height="6" fill="#FFD600"/></svg>',
-    print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5h20v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
-    desktop: '<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" fill="#008080" stroke="#000" stroke-width="1.5"/><rect x="8" y="17" width="8" height="3" fill="#C0C0C0" stroke="#000" stroke-width="1.5"/><line x1="5" y1="20" x2="19" y2="20" stroke="#000" stroke-width="2"/></svg>',
-    equalization: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" fill="#E8F5E9" stroke="#000" stroke-width="1.5"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#000080" stroke-width="1.5"/><circle cx="17" cy="17" r="3" fill="#FFD54F" stroke="#000" stroke-width="1.2"/></svg>',
-    computer: '<svg viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="26" fill="#C0C0C0" stroke="#000" stroke-width="2"/><rect x="10" y="10" width="28" height="18" fill="#008080" stroke="#000" stroke-width="1.5"/><rect x="18" y="32" width="12" height="5" fill="#808080" stroke="#000" stroke-width="2"/><rect x="10" y="37" width="28" height="5" fill="#C0C0C0" stroke="#000" stroke-width="2"/><circle cx="24" cy="19" r="4" fill="#FFD54F" stroke="#000" stroke-width="1.5"/></svg>'
+    announcements: '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" fill="#FFD54F" stroke="#000" stroke-width="1.5"/><path d="M13.73 21a2 2 0 0 1-3.46 0" fill="none" stroke="#000" stroke-width="1.5"/></svg>',
+    payment: '<svg width="24" height="24" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" fill="#81C784" stroke="#000" stroke-width="1.5"/><rect x="2" y="8" width="20" height="3" fill="#000080"/><rect x="5" y="14" width="6" height="2" fill="#FFD54F"/></svg>',
+    register: '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 4h14v17H5z" fill="#FFF" stroke="#000" stroke-width="1.5"/><rect x="8" y="2" width="8" height="4" fill="#D2B48C" stroke="#000" stroke-width="1.5"/><path d="M8 13l2.5 2.5L16 10" fill="none" stroke="#007A3D" stroke-width="2"/></svg>',
+    plan: '<svg width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" fill="#4FC3F7" stroke="#000" stroke-width="1.5"/><rect x="13" y="3" width="8" height="8" fill="#FFD54F" stroke="#000" stroke-width="1.5"/><rect x="3" y="13" width="8" height="8" fill="#81C784" stroke="#000" stroke-width="1.5"/><rect x="13" y="13" width="8" height="8" fill="#E57373" stroke="#000" stroke-width="1.5"/></svg>',
+    grades: '<svg width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" fill="#FFF" stroke="#000" stroke-width="1.5"/><rect x="6" y="13" width="3" height="5" fill="#E57373"/><rect x="10.5" y="9" width="3" height="9" fill="#FFD54F"/><rect x="15" y="6" width="3" height="12" fill="#007A3D"/></svg>',
+    services: '<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#B0BEC5" stroke="#000" stroke-width="1.5"/><circle cx="12" cy="12" r="3" fill="#FFF" stroke="#000" stroke-width="1.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="#000" stroke-width="2"/></svg>',
+    questions: '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M21 15H7l-4 4V4h18z" fill="#FFF59D" stroke="#000" stroke-width="1.5"/><line x1="7" y1="8" x2="17" y2="8" stroke="#000080" stroke-width="1.5"/><line x1="7" y1="11.5" x2="14" y2="11.5" stroke="#000080" stroke-width="1.5"/></svg>',
+    password: '<svg width="24" height="24" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" fill="#FFD54F" stroke="#000" stroke-width="1.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#000" stroke-width="2"/><circle cx="12" cy="15.5" r="1.5" fill="#000"/></svg>',
+    transfer: '<svg width="24" height="24" viewBox="0 0 24 24"><rect x="2" y="4" width="9" height="11" fill="#90CAF9" stroke="#000" stroke-width="1.5"/><rect x="13" y="9" width="9" height="11" fill="#A5D6A7" stroke="#000" stroke-width="1.5"/><path d="M11 7h5l-2-2M13 17H8l2 2" fill="none" stroke="#000" stroke-width="1.5"/></svg>',
+    logout: '<svg width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="3" width="10" height="18" fill="#E57373" stroke="#000" stroke-width="1.5"/><path d="M13 12h8m-3-3l3 3-3 3" fill="none" stroke="#000" stroke-width="2"/></svg>',
+    univ: '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M2 20h20M4 20V10M20 20V10M12 2L2 8h20L12 2z" fill="#E0E0E0" stroke="#000" stroke-width="1.5"/><path d="M8 11v6M12 11v6M16 11v6" stroke="#000080" stroke-width="2"/></svg>',
+    startFlag: '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" fill="#FF3D00"/><rect x="9" y="1" width="6" height="6" fill="#00C853"/><rect x="1" y="9" width="6" height="6" fill="#2979FF"/><rect x="9" y="9" width="6" height="6" fill="#FFD600"/></svg>',
+    print: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5h20v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+    desktop: '<svg width="24" height="24" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" fill="#008080" stroke="#000" stroke-width="1.5"/><rect x="8" y="17" width="8" height="3" fill="#C0C0C0" stroke="#000" stroke-width="1.5"/><line x1="5" y1="20" x2="19" y2="20" stroke="#000" stroke-width="2"/></svg>',
+    equalization: '<svg width="24" height="24" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" fill="#E8F5E9" stroke="#000" stroke-width="1.5"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#000080" stroke-width="1.5"/><circle cx="17" cy="17" r="3" fill="#FFD54F" stroke="#000" stroke-width="1.2"/></svg>',
+    computer: '<svg width="48" height="48" viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="26" fill="#C0C0C0" stroke="#000" stroke-width="2"/><rect x="10" y="10" width="28" height="18" fill="#008080" stroke="#000" stroke-width="1.5"/><rect x="18" y="32" width="12" height="5" fill="#808080" stroke="#000" stroke-width="2"/><rect x="10" y="37" width="28" height="5" fill="#C0C0C0" stroke="#000" stroke-width="2"/><circle cx="24" cy="19" r="4" fill="#FFD54F" stroke="#000" stroke-width="1.5"/></svg>'
   };
 
   /* ── Helpers ────────────────────────────────────────────── */
@@ -47,6 +47,19 @@
 
   function _val(v) {
     return v == null ? '' : String(v);
+  }
+
+  function _safeText(v) {
+    return _esc(_decode(v));
+  }
+
+  function _sanitizeTitle(html) {
+    if (html == null) return '';
+    return String(html)
+      .replace(/<\s*(script|iframe|object|embed|svg|style|form|input|button|textarea|select|img|link|meta)\b[^>]*>[\s\S]*?<\/\s*\1\s*>/gi, '')
+      .replace(/<\s*(script|iframe|object|embed|svg|style|form|input|button|textarea|select|img|link|meta)\b[^>]*\/?>/gi, '')
+      .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+      .replace(/\b(?:href|src)\s*=\s*(["'])\s*(?:javascript|vbscript|data:text\/html)[^"']*\1/gi, '');
   }
 
   let _decodeEl = null;
@@ -100,15 +113,28 @@
     return idx > -1 ? p.substring(0, idx) + '/reg_new' : '/reg_new';
   }
 
+  const _clockTimers = {};
   function _startClock(elId) {
+    if (_clockTimers[elId]) {
+      clearInterval(_clockTimers[elId]);
+      delete _clockTimers[elId];
+    }
+    let sawEl = false;
     function tick() {
       const el = document.getElementById(elId);
-      if (!el) return;
+      if (!el) {
+        if (sawEl && _clockTimers[elId]) {
+          clearInterval(_clockTimers[elId]);
+          delete _clockTimers[elId];
+        }
+        return;
+      }
+      sawEl = true;
       const now = new Date();
       el.textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
     }
     tick();
-    setInterval(tick, 15000);
+    _clockTimers[elId] = setInterval(tick, 15000);
   }
 
   function _errorCard(title, message, showReload) {
@@ -125,6 +151,14 @@
   const loginForm = document.querySelector('form[action*="login"]');
   if (loginForm) {
     const action = loginForm.getAttribute('action') || '/reg_new/actions/login';
+    const method = (loginForm.getAttribute('method') || 'post').toLowerCase();
+    const enctype = loginForm.getAttribute('enctype') || '';
+    const origUserInput = loginForm.querySelector('input[type="text"], input:not([type])');
+    const origPassInput = loginForm.querySelector('input[type="password"]');
+    const userFieldName = (origUserInput && origUserInput.getAttribute('name')) || 'username';
+    const passFieldName = (origPassInput && origPassInput.getAttribute('name')) || 'password';
+    const userMaxLen = origUserInput ? origUserInput.getAttribute('maxlength') : null;
+    const passMaxLen = origPassInput ? origPassInput.getAttribute('maxlength') : null;
     let forgotHref = '';
     let portalHref = '';
     let college = 'بوابة الطالب الإلكترونية';
@@ -166,6 +200,9 @@
     }
 
     const theme = _getTheme();
+    const enctypeAttr = enctype ? ' enctype="' + _esc(enctype) + '"' : '';
+    const userMaxAttr = userMaxLen ? ' maxlength="' + _esc(userMaxLen) + '"' : '';
+    const passMaxAttr = passMaxLen ? ' maxlength="' + _esc(passMaxLen) + '"' : '';
     document.body.innerHTML =
       '<div class="bau-login-container">' +
       '<div class="bau-login-wrapper">' +
@@ -184,10 +221,10 @@
       '</div>' +
       '</div>' +
       (loginErrorText ? '<div class="win95-error-banner" role="alert"><strong>خطأ:</strong> ' + _esc(loginErrorText) + '</div>' : '') +
-      '<form class="bau-login-form" method="post" action="' + _esc(action) + '">' +
+      '<form class="bau-login-form" method="' + _esc(method) + '" action="' + _esc(action) + '"' + enctypeAttr + '>' +
       hiddenInputsHTML +
-      '<div class="bau-login-row"><label class="bau-form-label" for="bauLoginUser">رقم الطالب:</label><input id="bauLoginUser" type="text" name="username" class="bau-input" placeholder="أدخل رقم الطالب" required autocomplete="username"></div>' +
-      '<div class="bau-login-row"><label class="bau-form-label" for="bauLoginPass">كلمة المرور:</label><input id="bauLoginPass" type="password" name="password" class="bau-input" placeholder="أدخل كلمة المرور" required autocomplete="current-password"></div>' +
+      '<div class="bau-login-row"><label class="bau-form-label" for="bauLoginUser">رقم الطالب:</label><input id="bauLoginUser" type="text" name="' + _esc(userFieldName) + '"' + userMaxAttr + ' class="bau-input" placeholder="أدخل رقم الطالب" required autocomplete="username"></div>' +
+      '<div class="bau-login-row"><label class="bau-form-label" for="bauLoginPass">كلمة المرور:</label><input id="bauLoginPass" type="password" name="' + _esc(passFieldName) + '"' + passMaxAttr + ' class="bau-input" placeholder="أدخل كلمة المرور" required autocomplete="current-password"></div>' +
       '<div class="bau-login-actions">' +
       '<button type="submit" class="bau-login-btn">موافق</button>' +
       '<button type="reset" class="bau-btn-outline">مسح</button>' +
@@ -373,6 +410,10 @@
   function _toggleStartMenu(e) {
     if (e) e.stopPropagation();
     const opening = startMenu.hidden;
+    if (opening) {
+      const eqItem = document.getElementById('bauStartEq');
+      if (eqItem) eqItem.hidden = typeof window.showEqualizationForm !== 'function';
+    }
     startMenu.hidden = !opening;
     startBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
     startBtn.classList.toggle('pressed', opening);
@@ -501,10 +542,10 @@
         const s = window.getStudent();
         if (s) {
           wb.innerHTML =
-            '<div class="win95-widget-row"><span>الاسم:</span><strong>' + _val(s.arabicName) + '</strong></div>' +
-            '<div class="win95-widget-row"><span>الرقم:</span><strong>' + _val(s.id) + '</strong></div>' +
-            '<div class="win95-widget-row"><span>الحالة:</span><strong>' + _val(s.statusDesc) + '</strong></div>' +
-            '<div class="win95-widget-row"><span>المالية:</span><strong>' + _val(s.financial) + '</strong></div>';
+            '<div class="win95-widget-row"><span>الاسم:</span><strong>' + _safeText(s.arabicName) + '</strong></div>' +
+            '<div class="win95-widget-row"><span>الرقم:</span><strong>' + _safeText(s.id) + '</strong></div>' +
+            '<div class="win95-widget-row"><span>الحالة:</span><strong>' + _safeText(s.statusDesc) + '</strong></div>' +
+            '<div class="win95-widget-row"><span>المالية:</span><strong>' + _safeText(s.financial) + '</strong></div>';
         }
       }
     } catch (e) {}
@@ -621,22 +662,22 @@
       return '<div class="bau-student-ribbon">' +
         '<div class="bau-ribbon-bar">' +
         '<div class="bau-ribbon-chips">' +
-        '<div class="bau-ribbon-chip bau-ribbon-name"><span class="bau-ribbon-lbl">الطالب:</span><strong>' + _val(s.arabicName) + '</strong></div>' +
-        '<div class="bau-ribbon-chip"><span class="bau-ribbon-lbl">الرقم:</span><strong id="bauStudentIdVal">' + _val(s.id) + '</strong>' +
+        '<div class="bau-ribbon-chip bau-ribbon-name"><span class="bau-ribbon-lbl">الطالب:</span><strong>' + _safeText(s.arabicName) + '</strong></div>' +
+        '<div class="bau-ribbon-chip"><span class="bau-ribbon-lbl">الرقم:</span><strong id="bauStudentIdVal">' + _safeText(s.id) + '</strong>' +
         '<button type="button" class="bau-btn-sm bau-copy-id-btn" data-copy-id="' + _esc(_val(s.id)) + '">نسخ</button></div>' +
-        '<div class="bau-ribbon-chip"><span class="bau-ribbon-lbl">الحالة:</span><strong>' + _val(s.statusDesc) + '</strong></div>' +
-        '<div class="bau-ribbon-chip"><span class="bau-ribbon-lbl">المالية:</span><strong>' + _val(s.financial) + '</strong></div>' +
+        '<div class="bau-ribbon-chip"><span class="bau-ribbon-lbl">الحالة:</span><strong>' + _safeText(s.statusDesc) + '</strong></div>' +
+        '<div class="bau-ribbon-chip"><span class="bau-ribbon-lbl">المالية:</span><strong>' + _safeText(s.financial) + '</strong></div>' +
         _val(extraChipsHTML) +
         '</div>' +
         '<button type="button" class="bau-btn-sm bau-ribbon-toggle-btn" aria-expanded="false">التفاصيل ▾</button>' +
         '</div>' +
         '<div class="bau-ribbon-details">' +
         '<div class="bau-info-grid bau-info-compact">' +
-        '<div class="bau-info-item" id="english_name_section"><span class="bau-info-label">الاسم بالانجليزية</span><span class="bau-info-value">' + _val(s.englishName) + '</span>' + (can ? '<input type="button" class="bau-btn-sm" id="ch1" value="تغيير" onclick="doChangeName();">' : '') + '</div>' +
-        '<div class="bau-info-item" id="english_place_section"><span class="bau-info-label">مكان الولادة بالانجليزية</span><span class="bau-info-value">' + _val(s.englishBornName) + '</span>' + (can ? '<input type="button" class="bau-btn-sm" id="ch2" value="تغيير" onclick="doChangeEnglishBornPlace();">' : '') + '</div>' +
-        '<div class="bau-info-item" id="arabic_place_section"><span class="bau-info-label">مكان الولادة بالعربية</span><span class="bau-info-value" id="arb_born_val">' + _val(s.arabicBornName) + '</span>' + (can ? '<input type="button" class="bau-btn-sm" id="ch3" value="تغيير" onclick="doChangeArabicBornPlace();">' : '') + '</div>' +
-        '<div class="bau-info-item" id="national_no_section"><span class="bau-info-label">الرقم الوطني</span><span class="bau-info-value">' + _val(s.nationalNo) + '</span>' + (can ? '<input type="button" class="bau-btn-sm" id="ch4" value="تغيير" onclick="doChangeNationalNo();">' : '') + '</div>' +
-        '<div class="bau-info-item"><span class="bau-info-label">حالة التسجيل</span><span class="bau-info-value">' + _val(s.regStatus) + '</span></div>' +
+        '<div class="bau-info-item" id="english_name_section"><span class="bau-info-label">الاسم بالانجليزية</span><span class="bau-info-value">' + _safeText(s.englishName) + '</span>' + (can ? '<input type="button" class="bau-btn-sm" id="ch1" value="تغيير" onclick="doChangeName();">' : '') + '</div>' +
+        '<div class="bau-info-item" id="english_place_section"><span class="bau-info-label">مكان الولادة بالانجليزية</span><span class="bau-info-value">' + _safeText(s.englishBornName) + '</span>' + (can ? '<input type="button" class="bau-btn-sm" id="ch2" value="تغيير" onclick="doChangeEnglishBornPlace();">' : '') + '</div>' +
+        '<div class="bau-info-item" id="arabic_place_section"><span class="bau-info-label">مكان الولادة بالعربية</span><span class="bau-info-value" id="arb_born_val">' + _safeText(s.arabicBornName) + '</span>' + (can ? '<input type="button" class="bau-btn-sm" id="ch3" value="تغيير" onclick="doChangeArabicBornPlace();">' : '') + '</div>' +
+        '<div class="bau-info-item" id="national_no_section"><span class="bau-info-label">الرقم الوطني</span><span class="bau-info-value">' + _safeText(s.nationalNo) + '</span>' + (can ? '<input type="button" class="bau-btn-sm" id="ch4" value="تغيير" onclick="doChangeNationalNo();">' : '') + '</div>' +
+        '<div class="bau-info-item"><span class="bau-info-label">حالة التسجيل</span><span class="bau-info-value">' + _safeText(s.regStatus) + '</span></div>' +
         (can ? '<div class="bau-info-item bau-info-full" id="button_section"><span class="bau-info-label">أقر بأن جميع المعلومات صحيحة</span><input type="button" class="bau-btn-primary" id="ch5" value="اعتماد" onclick="doConfirmInfo();"></div>' : '') +
         '</div>' +
         '</div>' +
@@ -688,34 +729,38 @@
       const hrsStr = _val(m.hours);
       const resStr = _val(m.result).trim();
       const stStr = _val(m.status).trim();
+      const idSafe = _safeText(idStr);
+      const nameSafe = _safeText(nameStr);
+      const hrsSafe = _safeText(hrsStr);
       const resDecoded = _decode(resStr).trim();
       const stDecoded = _decode(stStr).trim();
+      const stSafe = _esc(stDecoded);
       const info = gradeInfo(resStr, stStr);
       const isOptional = categoryCompleted && info.filterKey === 'pending';
       const effFilterKey = isOptional ? 'optional' : info.filterKey;
       const effCls = isOptional ? 'neutral' : info.cls;
-      const resDisplay = resDecoded ? resStr : (isOptional ? 'اختياري' : '—');
+      const resDisplay = resDecoded ? _esc(resDecoded) : (isOptional ? 'اختياري' : '—');
       const searchAttr = _esc((_decode(idStr) + ' ' + _decode(nameStr) + ' ' + _decode(hrsStr) + ' ' + resDecoded + ' ' + stDecoded + (isOptional ? ' اختياري' : '')).toLowerCase());
       const pillHTML = '<span class="bau-grade-pill bau-grade-' + effCls + '"' + (resDecoded ? ' dir="ltr"' : '') + '>' + resDisplay + '</span>';
 
       rowsHTML += '<tr data-status="' + effFilterKey + '" data-search="' + searchAttr + '">' +
-        '<td data-label="رقم المادة">' + idStr + '</td>' +
-        '<td data-label="اسم المادة">' + nameStr + '</td>' +
-        '<td data-label="الساعات" class="center">' + hrsStr + '</td>' +
+        '<td data-label="رقم المادة">' + idSafe + '</td>' +
+        '<td data-label="اسم المادة">' + nameSafe + '</td>' +
+        '<td data-label="الساعات" class="center">' + hrsSafe + '</td>' +
         '<td data-label="النتيجة" class="center">' + pillHTML + '</td>' +
-        '<td data-label="ملاحظات">' + stStr + '</td>' +
+        '<td data-label="ملاحظات">' + stSafe + '</td>' +
         '</tr>';
 
       cardsHTML += '<div class="bau-course-card" data-status="' + effFilterKey + '" data-search="' + searchAttr + '">' +
         '<div class="bau-course-card-head">' +
-        '<div class="bau-course-card-title">' + nameStr + '</div>' +
+        '<div class="bau-course-card-title">' + nameSafe + '</div>' +
         pillHTML +
         '</div>' +
         '<div class="bau-course-card-meta">' +
-        '<span class="bau-meta-badge" dir="ltr">' + idStr + '</span>' +
-        '<span class="bau-meta-badge">' + hrsStr + ' ساعات</span>' +
+        '<span class="bau-meta-badge" dir="ltr">' + idSafe + '</span>' +
+        '<span class="bau-meta-badge">' + hrsSafe + ' ساعات</span>' +
         '</div>' +
-        (stDecoded ? '<div class="bau-course-card-notes">' + stStr + '</div>' : '') +
+        (stDecoded ? '<div class="bau-course-card-notes">' + stSafe + '</div>' : '') +
         '</div>';
     }
 
@@ -1111,6 +1156,7 @@
   window.BAU95 = {
     esc: _esc,
     val: _val,
+    safeText: _safeText,
     decode: _decode,
     card: function (blockId, title, content) {
       if (typeof window.getBlockCode === 'function') {
@@ -1118,7 +1164,7 @@
       }
       const idAttr = blockId ? ' id="' + _esc(blockId) + '"' : '';
       return '<div' + idAttr + ' class="bau-card">' +
-        '<div class="bau-card-header"><h2>' + _val(title) + '</h2></div>' +
+        '<div class="bau-card-header"><h2>' + _sanitizeTitle(title) + '</h2></div>' +
         '<div class="bau-card-body">' + _val(content) + '</div>' +
         '</div>';
     },
@@ -1136,6 +1182,156 @@
   /* ══════════════════════════════════════════════════════════
      CORE LEGACY OVERRIDES
      ══════════════════════════════════════════════════════════ */
+
+  /* Zero-eval recursive-descent parser for JSON and legacy relaxed JS literals */
+  function _parseRMIResponse(src) {
+    try {
+      return JSON.parse(src);
+    } catch (jsonErr) {
+      /* Fall through to relaxed object/array literal parser */
+    }
+    let pos = 0;
+    const len = src.length;
+
+    function skipWS() {
+      while (pos < len) {
+        const ch = src.charCodeAt(pos);
+        if (ch === 32 || ch === 9 || ch === 10 || ch === 13 || ch === 0xFEFF) {
+          pos++;
+        } else {
+          break;
+        }
+      }
+    }
+
+    function parseString(quote) {
+      pos++; // skip opening quote
+      let out = '';
+      while (pos < len) {
+        const ch = src[pos++];
+        if (ch === quote) return out;
+        if (ch === '\\') {
+          if (pos >= len) throw new SyntaxError('Unterminated escape');
+          const esc = src[pos++];
+          if (esc === 'n') out += '\n';
+          else if (esc === 'r') out += '\r';
+          else if (esc === 't') out += '\t';
+          else if (esc === 'b') out += '\b';
+          else if (esc === 'f') out += '\f';
+          else if (esc === '\\' || esc === '/' || esc === '\'' || esc === '"') out += esc;
+          else if (esc === 'u') {
+            const hex = src.slice(pos, pos + 4);
+            if (!/^[0-9a-fA-F]{4}$/.test(hex)) throw new SyntaxError('Invalid unicode escape');
+            out += String.fromCharCode(parseInt(hex, 16));
+            pos += 4;
+          } else if (esc === 'x') {
+            const hex2 = src.slice(pos, pos + 2);
+            if (!/^[0-9a-fA-F]{2}$/.test(hex2)) throw new SyntaxError('Invalid hex escape');
+            out += String.fromCharCode(parseInt(hex2, 16));
+            pos += 2;
+          } else {
+            out += esc;
+          }
+        } else {
+          out += ch;
+        }
+      }
+      throw new SyntaxError('Unterminated string');
+    }
+
+    function parseIdent() {
+      const start = pos;
+      while (pos < len && /[a-zA-Z0-9_$]/.test(src[pos])) pos++;
+      return src.slice(start, pos);
+    }
+
+    function parseNumber() {
+      const sub = src.slice(pos);
+      const m = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(sub);
+      if (!m) throw new SyntaxError('Invalid number at ' + pos);
+      pos += m[0].length;
+      return Number(m[0]);
+    }
+
+    function parseValue() {
+      skipWS();
+      if (pos >= len) throw new SyntaxError('Unexpected end of input');
+      const ch = src[pos];
+      if (ch === '{') {
+        pos++;
+        const obj = {};
+        skipWS();
+        if (src[pos] === '}') { pos++; return obj; }
+        while (pos < len) {
+          skipWS();
+          let key;
+          if (src[pos] === '"' || src[pos] === '\'') {
+            key = parseString(src[pos]);
+          } else if (/[a-zA-Z_$]/.test(src[pos])) {
+            key = parseIdent();
+          } else {
+            throw new SyntaxError('Expected object key at ' + pos);
+          }
+          skipWS();
+          if (src[pos] !== ':') throw new SyntaxError('Expected : at ' + pos);
+          pos++;
+          const val = parseValue();
+          if (key !== '__proto__' && key !== 'constructor' && key !== 'prototype') {
+            obj[key] = val;
+          }
+          skipWS();
+          if (src[pos] === ',') {
+            pos++;
+            skipWS();
+            if (src[pos] === '}') { pos++; return obj; }
+          } else if (src[pos] === '}') {
+            pos++;
+            return obj;
+          } else {
+            throw new SyntaxError('Expected , or } at ' + pos);
+          }
+        }
+        throw new SyntaxError('Unterminated object');
+      }
+      if (ch === '[') {
+        pos++;
+        const arr = [];
+        skipWS();
+        if (src[pos] === ']') { pos++; return arr; }
+        while (pos < len) {
+          arr.push(parseValue());
+          skipWS();
+          if (src[pos] === ',') {
+            pos++;
+            skipWS();
+            if (src[pos] === ']') { pos++; return arr; }
+          } else if (src[pos] === ']') {
+            pos++;
+            return arr;
+          } else {
+            throw new SyntaxError('Expected , or ] at ' + pos);
+          }
+        }
+        throw new SyntaxError('Unterminated array');
+      }
+      if (ch === '"' || ch === '\'') return parseString(ch);
+      if (ch === '-' || (ch >= '0' && ch <= '9')) return parseNumber();
+      if (src.startsWith('true', pos) && !/[a-zA-Z0-9_$]/.test(src[pos + 4] || '')) { pos += 4; return true; }
+      if (src.startsWith('false', pos) && !/[a-zA-Z0-9_$]/.test(src[pos + 5] || '')) { pos += 5; return false; }
+      if (src.startsWith('null', pos) && !/[a-zA-Z0-9_$]/.test(src[pos + 4] || '')) { pos += 4; return null; }
+      if (src.startsWith('undefined', pos) && !/[a-zA-Z0-9_$]/.test(src[pos + 9] || '')) { pos += 9; return null; }
+      throw new SyntaxError('Unexpected token at ' + pos);
+    }
+
+    const parsed = parseValue();
+    skipWS();
+    if (src[pos] === ';') {
+      pos++;
+      skipWS();
+    }
+    if (pos !== len) throw new SyntaxError('Trailing characters at ' + pos);
+    return parsed;
+  }
 
   /* Patch legacy sendRMIRequest so void/null RMI responses don't throw.
      NOTE: Synchronous XHR (async = false) is intentionally preserved for
@@ -1156,14 +1352,10 @@
       if (!text || text === 'null' || text === 'undefined') return null;
       let result = null;
       try {
-        result = JSON.parse(text);
-      } catch (jsonErr) {
-        try {
-          result = (new Function('var result = null; result = ' + text + '; return result;'))();
-        } catch (evalErr) {
-          console.error('[FET95] Invalid response from sendRMIRequest:', evalErr);
-          return null;
-        }
+        result = _parseRMIResponse(text);
+      } catch (parseErr) {
+        console.error('[FET95] Invalid response from sendRMIRequest:', parseErr);
+        return null;
       }
       if (result && result.exception) throw result.exception;
       return result;
@@ -1173,7 +1365,7 @@
   window.getBlockCode = function (blockId, title, content) {
     const id = blockId ? ' id="' + _esc(blockId) + '"' : '';
     return '<div' + id + ' class="bau-card">' +
-      '<div class="bau-card-header"><h2>' + _val(title) + '</h2></div>' +
+      '<div class="bau-card-header"><h2>' + _sanitizeTitle(title) + '</h2></div>' +
       '<div class="bau-card-body">' + _val(content) + '</div>' +
       '</div>';
   };
@@ -1194,6 +1386,14 @@
     } else {
       const el = document.getElementById(tagId);
       if (el) el.innerHTML = content;
+    }
+    if (typeof tagId === 'string' && tagId.indexOf('remove_') === 0 && !content) {
+      const idx = tagId.slice(7);
+      const cardFeet = document.querySelectorAll('.bau-course-card-foot[data-remove-idx="' + idx + '"]');
+      for (let i = 0; i < cardFeet.length; i++) {
+        cardFeet[i].innerHTML = '';
+        cardFeet[i].style.display = 'none';
+      }
     }
     const target = document.getElementById(tagId);
     if (target) window.BAU95.bindInteractive(target);

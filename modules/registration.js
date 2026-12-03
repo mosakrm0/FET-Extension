@@ -291,8 +291,8 @@
         lines.push('DTSTART:' + dtStart);
         lines.push('DTEND:' + dtEnd);
         lines.push('RRULE:FREQ=WEEKLY;BYDAY=' + dayMeta.ics);
-        lines.push('SUMMARY:' + summary.replace(/[\r\n,;]/g, ' '));
-        if (room) lines.push('LOCATION:' + room.replace(/[\r\n,;]/g, ' '));
+        lines.push('SUMMARY:' + _icsEscape(summary));
+        if (room) lines.push('LOCATION:' + _icsEscape(room));
         lines.push('END:VEVENT');
       }
     }
@@ -309,6 +309,14 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
+  function _icsEscape(str) {
+    return String(str == null ? '' : str)
+      .replace(/\\/g, '\\\\')
+      .replace(/\r\n|\r|\n/g, '\\n')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,');
+  }
+
   BAU95.bindTimetableActions = function (root) {
     const scope = root || document;
     const printBtn = scope.querySelector('.bau-print-tt-btn');
@@ -316,12 +324,28 @@
       printBtn.dataset.bauBound = '1';
       printBtn.addEventListener('click', function () {
         document.body.classList.add('bau-print-timetable-only');
+        let cleaned = false;
+        let mql = null;
+        let mqlHandler = null;
         const cleanup = function () {
+          if (cleaned) return;
+          cleaned = true;
           document.body.classList.remove('bau-print-timetable-only');
           window.removeEventListener('afterprint', cleanup);
+          if (mql && mqlHandler) {
+            if (mql.removeEventListener) mql.removeEventListener('change', mqlHandler);
+            else if (mql.removeListener) mql.removeListener(mqlHandler);
+          }
         };
         window.addEventListener('afterprint', cleanup);
+        if (window.matchMedia) {
+          mql = window.matchMedia('print');
+          mqlHandler = function (ev) { if (!ev.matches) cleanup(); };
+          if (mql.addEventListener) mql.addEventListener('change', mqlHandler);
+          else if (mql.addListener) mql.addListener(mqlHandler);
+        }
         window.print();
+        setTimeout(cleanup, 1500);
       });
     }
     const icsBtn = scope.querySelector('.bau-export-ics-btn');
@@ -468,7 +492,7 @@
           '<div class="bau-card-row"><span class="bau-info-label">المدرس:</span><span>' + det.instructorsInline + '</span></div>' +
           '<div class="bau-card-row"><span class="bau-info-label">القاعات:</span><span>' + det.roomsInline + '</span></div>' +
           '</div>' +
-          (canEdit ? '<div class="bau-course-card-foot">' + removeBtnHTML + '</div>' : '') +
+          (canEdit ? '<div class="bau-course-card-foot" data-remove-idx="' + i + '">' + removeBtnHTML + '</div>' : '') +
           '</div>';
       }
 
@@ -723,4 +747,22 @@
       if (target) target.innerHTML = cardHTML;
     }
   };
+
+  if (typeof window.doConfirm === 'function' && !window.__FET95_CONFIRM_WRAPPED__) {
+    window.__FET95_CONFIRM_WRAPPED__ = true;
+    const _origDoConfirm = window.doConfirm;
+    window.doConfirm = function () {
+      const res = _origDoConfirm.apply(this, arguments);
+      const cardFeet = document.querySelectorAll('.bau-course-card-foot[data-remove-idx]');
+      for (let i = 0; i < cardFeet.length; i++) {
+        const idx = cardFeet[i].getAttribute('data-remove-idx');
+        const cell = document.getElementById('remove_' + idx);
+        if (!cell || !cell.querySelector('button, a')) {
+          cardFeet[i].innerHTML = '';
+          cardFeet[i].style.display = 'none';
+        }
+      }
+      return res;
+    };
+  }
 })();

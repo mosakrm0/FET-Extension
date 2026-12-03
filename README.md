@@ -1,10 +1,10 @@
-# BAU Portal 95 (Chrome Extension)
+# BAU Portal 95 (Chrome, Edge & Firefox Extension)
 
 ![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)
 ![Manifest](https://img.shields.io/badge/Manifest-V3-green.svg)
 ![Tech Stack](https://img.shields.io/badge/Tech-Vanilla_JS_%7C_CSS3-orange.svg)
 
-A lightweight, zero-dependency Chrome Extension that transforms the legacy student registration portals (`/reg_new/`) of **Al-Balqa Applied University (BAU)** — including the University Center and all BAU faculties and colleges — into an authentic, responsive **Win95 Remastered Interactive Desktop OS** experience, without affecting any backend functionality.
+A lightweight, zero-dependency Manifest V3 browser extension (compatible with **Google Chrome**, **Microsoft Edge**, and **Mozilla Firefox**) that transforms the legacy student registration portals (`/reg_new/`) of **Al-Balqa Applied University (BAU)** — including the University Center and all BAU faculties and colleges — into an authentic, responsive **Win95 Remastered Interactive Desktop OS** experience, without affecting any backend functionality.
 
 ## Key Features
 
@@ -41,10 +41,13 @@ Automatically activates on `/reg_new/*` across all HTTP/HTTPS ports for:
    ```bash
    git clone https://github.com/mosakrm0/bau-portal-modernizer.git
    ```
-2. Open Google Chrome and navigate to `chrome://extensions/`.
-3. Enable **Developer mode** (top right).
-4. Click **Load unpacked** and select the `FET-Extension` folder.
-5. Visit any BAU Student Portal (`/reg_new/`) and enjoy the Windows 95 experience.
+2. **Google Chrome / Microsoft Edge:**
+   - Navigate to `chrome://extensions/` (or `edge://extensions/`).
+   - Enable **Developer mode**.
+   - Click **Load unpacked** and select the `FET-Extension` folder.
+3. **Mozilla Firefox:**
+   - https://addons.mozilla.org/en-US/firefox/addon/bau-portal-95/
+4. Visit any BAU Student Portal (`/reg_new/`) and enjoy the Windows 95 experience.
 
 ## Project Structure
 

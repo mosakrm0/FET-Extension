@@ -442,7 +442,10 @@
     return ribbon + kpiHTML + chartHTML + calcHTML + controlsHTML + accordionsHTML;
   };
 
+  let _gpaCalcSeq = 0;
+
   function _renderGpaCalculator(curGpa, curHrs, is100Scale) {
+    const uid = ++_gpaCalcSeq;
     const scaleAttr = is100Scale ? '100' : '4';
     const maxGpa = is100Scale ? '100' : '4';
     const stepGpa = is100Scale ? '0.1' : '0.01';
@@ -456,8 +459,8 @@
       '</div>' +
       '<div class="bau-accordion-body">' +
       '<div class="bau-gpa-calc-base">' +
-      '<div class="bau-form-group"><label class="bau-form-label" for="bauCalcCurGpa">المعدل التراكمي الحالي:</label><input type="number" id="bauCalcCurGpa" class="bau-input bau-calc-cur-gpa" value="' + curGpa + '" min="0" max="' + maxGpa + '" step="' + stepGpa + '" dir="ltr"></div>' +
-      '<div class="bau-form-group"><label class="bau-form-label" for="bauCalcCurHrs">الساعات المقطوعة حالياً:</label><input type="number" id="bauCalcCurHrs" class="bau-input bau-calc-cur-hrs" value="' + curHrs + '" min="0" max="300" step="1" dir="ltr"></div>' +
+      '<div class="bau-form-group"><label class="bau-form-label" for="bauCalcCurGpa_' + uid + '">المعدل التراكمي الحالي:</label><input type="number" id="bauCalcCurGpa_' + uid + '" class="bau-input bau-calc-cur-gpa" value="' + curGpa + '" min="0" max="' + maxGpa + '" step="' + stepGpa + '" dir="ltr"></div>' +
+      '<div class="bau-form-group"><label class="bau-form-label" for="bauCalcCurHrs_' + uid + '">الساعات المقطوعة حالياً:</label><input type="number" id="bauCalcCurHrs_' + uid + '" class="bau-input bau-calc-cur-hrs" value="' + curHrs + '" min="0" max="300" step="1" dir="ltr"></div>' +
       '</div>' +
       '<div class="bau-gpa-calc-rows"></div>' +
       '<div class="bau-gpa-calc-actions">' +
@@ -501,6 +504,8 @@
         const rows = rowsWrap.querySelectorAll('.bau-gpa-calc-row');
         let semHrs = 0;
         let semPts = 0;
+        let cumAddedHrs = 0;
+        let cumPtsDelta = 0;
         for (let r = 0; r < rows.length; r++) {
           const hRaw = parseFloat(rows[r].querySelector('.bau-calc-row-hrs').value);
           const h = Number.isFinite(hRaw) ? Math.max(0, hRaw) : 0;
@@ -509,11 +514,21 @@
             const g = _clamp(gRaw, 0, maxGpaVal);
             semHrs += h;
             semPts += h * g;
+            const repCb = rows[r].querySelector('.bau-calc-row-rep');
+            const oldEl = rows[r].querySelector('.bau-calc-row-old-grade');
+            if (repCb && repCb.checked && oldEl) {
+              const oldRaw = parseFloat(oldEl.value);
+              const oldG = Number.isFinite(oldRaw) ? _clamp(oldRaw, 0, maxGpaVal) : 0;
+              cumPtsDelta += h * (g - oldG);
+            } else {
+              cumAddedHrs += h;
+              cumPtsDelta += h * g;
+            }
           }
         }
         const semGpa = semHrs > 0 ? (semPts / semHrs) : 0;
-        const totalHrs = curHrs + semHrs;
-        const newCum = totalHrs > 0 ? ((curGpa * curHrs + semPts) / totalHrs) : curGpa;
+        const totalHrs = curHrs + cumAddedHrs;
+        const newCum = totalHrs > 0 ? _clamp((curGpa * curHrs + cumPtsDelta) / totalHrs, 0, maxGpaVal) : curGpa;
         const delta = newCum - curGpa;
         const dec = is100 ? 1 : 2;
         semResEl.textContent = semHrs > 0 ? semGpa.toFixed(dec) : '—';
@@ -522,26 +537,47 @@
         deltaResEl.style.color = delta > 0.001 ? 'var(--success, #007A3D)' : (delta < -0.001 ? 'var(--danger, #A80000)' : '');
       }
 
+      function buildGradeOptions(defaultVal) {
+        const opts = [
+          ['4', 'A (4.00)'], ['3.75', 'A- (3.75)'], ['3.5', 'B+ (3.50)'], ['3.25', 'B (3.25)'],
+          ['3', 'B- (3.00)'], ['2.75', 'C+ (2.75)'], ['2.5', 'C (2.50)'], ['2', 'C- (2.00)'],
+          ['1.75', 'D+ (1.75)'], ['1.25', 'D (1.25)'], ['1', 'D- (1.00 — راسب)'], ['0', 'F (0.00 — راسب)']
+        ];
+        let html = '';
+        for (let k = 0; k < opts.length; k++) {
+          html += '<option value="' + opts[k][0] + '"' + (opts[k][0] === defaultVal ? ' selected' : '') + '>' + opts[k][1] + '</option>';
+        }
+        return html;
+      }
+
       function addRow() {
         const row = document.createElement('div');
         row.className = 'bau-gpa-calc-row';
         const gradeCtrl = is100
           ? '<input type="number" class="bau-input bau-calc-row-grade" value="80" min="0" max="100" step="1" dir="ltr" aria-label="العلامة">'
-          : '<select class="bau-select bau-calc-row-grade" aria-label="التقدير">' +
-            '<option value="4">A (4.00)</option><option value="3.75">A- (3.75)</option>' +
-            '<option value="3.5" selected>B+ (3.50)</option><option value="3.25">B (3.25)</option>' +
-            '<option value="3">B- (3.00)</option><option value="2.75">C+ (2.75)</option>' +
-            '<option value="2.5">C (2.50)</option><option value="2">C- (2.00)</option>' +
-            '<option value="1.75">D+ (1.75)</option><option value="1.25">D (1.25)</option>' +
-            '<option value="1">D- (1.00 — راسب)</option><option value="0">F (0.00 — راسب)</option>' +
-            '</select>';
+          : '<select class="bau-select bau-calc-row-grade" aria-label="التقدير">' + buildGradeOptions('3.5') + '</select>';
+        const oldGradeCtrl = is100
+          ? '<input type="number" class="bau-input bau-calc-row-old-grade" value="45" min="0" max="100" step="1" dir="ltr" aria-label="العلامة السابقة" hidden>'
+          : '<select class="bau-select bau-calc-row-old-grade" aria-label="التقدير السابق" hidden>' + buildGradeOptions('1') + '</select>';
         row.innerHTML =
           '<input type="number" class="bau-input bau-calc-row-hrs" value="3" min="1" max="6" step="1" dir="ltr" aria-label="الساعات">' +
           gradeCtrl +
+          '<label class="bau-calc-rep-wrap" title="تبديل علامة مادة معادة"><input type="checkbox" class="bau-calc-row-rep"><span>معادة</span></label>' +
+          oldGradeCtrl +
           '<button type="button" class="bau-btn-sm bau-btn-danger bau-calc-del-row" title="حذف">×</button>';
-        row.querySelector('.bau-calc-row-hrs').addEventListener('input', recalc);
-        row.querySelector('.bau-calc-row-grade').addEventListener('input', recalc);
-        row.querySelector('.bau-calc-row-grade').addEventListener('change', recalc);
+        const hrsEl = row.querySelector('.bau-calc-row-hrs');
+        const gradeEl = row.querySelector('.bau-calc-row-grade');
+        const repEl = row.querySelector('.bau-calc-row-rep');
+        const oldEl = row.querySelector('.bau-calc-row-old-grade');
+        hrsEl.addEventListener('input', recalc);
+        gradeEl.addEventListener('input', recalc);
+        gradeEl.addEventListener('change', recalc);
+        oldEl.addEventListener('input', recalc);
+        oldEl.addEventListener('change', recalc);
+        repEl.addEventListener('change', function () {
+          oldEl.hidden = !repEl.checked;
+          recalc();
+        });
         row.querySelector('.bau-calc-del-row').addEventListener('click', function () {
           row.remove();
           recalc();
