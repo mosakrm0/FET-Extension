@@ -84,6 +84,76 @@
     return !s || s === '-' || s === '--' || s === '—';
   }
 
+  function _normalizeDigits(str) {
+    return _clean(str)
+      .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 1632); })
+      .replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 1776); });
+  }
+
+  function _semesterChronoKey(s) {
+    if (!s) return null;
+    const yrStr = _normalizeDigits(s.year);
+    let yrNum = 0;
+    const fourDigitYears = yrStr.match(/\d{4}/g);
+    if (fourDigitYears && fourDigitYears.length > 0) {
+      for (let i = 0; i < fourDigitYears.length; i++) {
+        const n = parseInt(fourDigitYears[i], 10);
+        if (n > yrNum) yrNum = n;
+      }
+    } else {
+      const twoDigitPair = yrStr.match(/(\d{2})\s*[/\-]\s*(\d{2})/);
+      if (twoDigitPair) {
+        yrNum = 2000 + Math.max(parseInt(twoDigitPair[1], 10), parseInt(twoDigitPair[2], 10));
+      }
+    }
+    if (!yrNum) return null;
+
+    const semStr = _normalizeDigits(s.semester).toLowerCase();
+    let semRank = 0;
+    if (semStr.indexOf('صيفي') > -1 || semStr.indexOf('صيفى') > -1 || semStr.indexOf('summer') > -1 || semStr === '3') {
+      semRank = 3;
+    } else if (semStr.indexOf('ثاني') > -1 || semStr.indexOf('ثانى') > -1 || semStr.indexOf('second') > -1 || semStr === '2') {
+      semRank = 2;
+    } else if (semStr.indexOf('أول') > -1 || semStr.indexOf('اول') > -1 || semStr.indexOf('first') > -1 || semStr === '1') {
+      semRank = 1;
+    }
+    return yrNum * 10 + semRank;
+  }
+
+  function _isSemestersDescending(semesters) {
+    if (!Array.isArray(semesters) || semesters.length < 2) return true;
+
+    let firstKey = null;
+    let lastKey = null;
+    for (let i = 0; i < semesters.length; i++) {
+      const k = _semesterChronoKey(semesters[i]);
+      if (k !== null) {
+        if (firstKey === null) firstKey = k;
+        lastKey = k;
+      }
+    }
+    if (firstKey !== null && lastKey !== null && firstKey !== lastKey) {
+      return firstKey > lastKey;
+    }
+
+    let firstAcc = NaN;
+    let lastAcc = NaN;
+    for (let i = 0; i < semesters.length; i++) {
+      const s = semesters[i] || {};
+      let acc = _toNum(s.accumulativePassHours);
+      if (isNaN(acc) || acc <= 0) acc = _toNum(s.accumulativeHours);
+      if (!isNaN(acc) && acc > 0) {
+        if (isNaN(firstAcc)) firstAcc = acc;
+        lastAcc = acc;
+      }
+    }
+    if (!isNaN(firstAcc) && !isNaN(lastAcc) && firstAcc !== lastAcc) {
+      return firstAcc > lastAcc;
+    }
+
+    return true;
+  }
+
   /* ── Retro Win95 SVG GPA Trend Chart ────────────────────── */
 
   function _renderGpaTrendChart(semesters) {
@@ -287,7 +357,8 @@
       return ribbon + B.errorCard('كشف العلامات', 'لا توجد بيانات فصول دراسية متاحة للعرض حالياً.');
     }
 
-    /* Compute KPI stats across all semesters */
+    /* Compute KPI stats across all semesters (scan newest -> oldest) */
+    const isDescending = _isSemestersDescending(semesters);
     let latestCumGpa = '—';
     let latestCumFallback = '';
     let totalPassedHours = '';
@@ -296,8 +367,9 @@
     let highestSemText = '—';
     let hasZeroSemGpa = false;
 
-    for (let i = semesters.length - 1; i >= 0; i--) {
-      const s = semesters[i] || {};
+    for (let step = 0; step < semesters.length; step++) {
+      const idx = isDescending ? step : (semesters.length - 1 - step);
+      const s = semesters[idx] || {};
       if (latestCumGpa === '—') {
         const fRaw = _clean(s.finalAverage);
         const fNum = _toNum(fRaw);
@@ -401,7 +473,7 @@
       const remarks = _clean(s.remarks);
       const marks = Array.isArray(s.marks) ? s.marks : [];
 
-      const isCollapsed = shouldCollapseOlder && i < semesters.length - 2;
+      const isCollapsed = shouldCollapseOlder && (isDescending ? i >= 2 : i < semesters.length - 2);
 
       const marksHTML = marks.length > 0 && typeof B.renderHybridMarks === 'function'
         ? B.renderHybridMarks(marks, { showSearch: false, showStatusPills: false })

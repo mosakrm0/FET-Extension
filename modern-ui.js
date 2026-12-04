@@ -510,26 +510,116 @@
     }
   });
 
-  function _navigateTo(fnName) {
-    _closeStartMenu();
-    _restoreWindow();
-    if (fnName && typeof window[fnName] === 'function') {
-      try {
-        window[fnName]();
-      } catch (err) {
-        console.error('[FET95] Section error:', fnName, err);
-        const detail = err && err.message ? ' — ' + err.message : '';
-        window.setWorkspaceContent(_errorCard('خطأ في التشغيل', 'تعذر فتح القسم المطلوب (' + fnName + ')' + detail, true));
+  let _wsRenderSeq = 0;
+  let _desktopLaunchGuard = null;
+
+  function _applyNavChrome(idx, fallbackTitle) {
+    const tabs = document.querySelectorAll('.win95-window-tab[data-idx]');
+    for (let i = 0; i < tabs.length; i++) {
+      tabs[i].classList.remove('active');
+      tabs[i].setAttribute('aria-selected', 'false');
+    }
+    let titleText = fallbackTitle || 'بوابة الطالب';
+    if (typeof idx === 'number' && idx >= 0 && tabs[idx] && NAV[idx]) {
+      tabs[idx].classList.add('active');
+      tabs[idx].setAttribute('aria-selected', 'true');
+      titleText = NAV[idx].label;
+      if (!appWindow.classList.contains('minimized')) {
+        try { tabs[idx].scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
       }
-    } else {
-      window.setWorkspaceContent(_errorCard('جاري التحميل', 'لم تكتمل تهيئة وظائف البوابة بعد. يرجى الانتظار لحظة أو إعادة تحميل الصفحة.', true));
+    }
+    const winTitle = document.getElementById('bauWindowTitle');
+    const tabTitle = document.getElementById('bauTaskTabTitle');
+    const statusText = document.getElementById('bauStatusText');
+    if (winTitle) winTitle.textContent = 'بوابة الطالب — ' + titleText;
+    if (tabTitle) tabTitle.textContent = titleText;
+    if (statusText) statusText.textContent = 'القسم الحالي: ' + titleText;
+  }
+
+  function _setActiveNavByFn(fnName) {
+    if (!fnName) return;
+    for (let i = 0; i < NAV.length; i++) {
+      if (NAV[i].fn === fnName) {
+        _applyNavChrome(i, NAV[i].label);
+        return;
+      }
+    }
+    if (fnName === 'showEqualizationForm') {
+      _applyNavChrome(-1, 'معادلة مواد دبلوم');
+    }
+  }
+
+  appWindow.addEventListener('click', function (e) {
+    if (!_desktopLaunchGuard) return;
+    const g = _desktopLaunchGuard;
+    if (Date.now() > g.until) {
+      _desktopLaunchGuard = null;
+      return;
+    }
+    const dx = Math.abs((e.clientX || 0) - g.x);
+    const dy = Math.abs((e.clientY || 0) - g.y);
+    if (dx <= 16 && dy <= 16) {
+      _desktopLaunchGuard = null;
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  function _navigateTo(fnName, sourceEvent) {
+    _closeStartMenu();
+    const wasMinimized = appWindow.classList.contains('minimized');
+    const isDesktopIcon = Boolean(
+      sourceEvent &&
+      sourceEvent.currentTarget &&
+      sourceEvent.currentTarget.classList &&
+      sourceEvent.currentTarget.classList.contains('win95-desktop-icon')
+    );
+
+    _setActiveNavByFn(fnName);
+    const seqBefore = _wsRenderSeq;
+
+    try {
+      if (fnName && typeof window[fnName] === 'function') {
+        try {
+          window[fnName]();
+        } catch (err) {
+          console.error('[FET95] Section error:', fnName, err);
+          const detail = err && err.message ? ' — ' + err.message : '';
+          window.setWorkspaceContent(_errorCard('خطأ في التشغيل', 'تعذر فتح القسم المطلوب (' + fnName + ')' + detail, true));
+        }
+      } else {
+        window.setWorkspaceContent(_errorCard('جاري التحميل', 'لم تكتمل تهيئة وظائف البوابة بعد. يرجى الانتظار لحظة أو إعادة تحميل الصفحة.', true));
+      }
+      if (_wsRenderSeq === seqBefore) {
+        window.setWorkspaceContent(_errorCard('تنبيه النظام', 'تعذر تحميل القسم المطلوب حالياً. يرجى المحاولة مرة أخرى.', true));
+      }
+    } finally {
+      _restoreWindow();
+      if (wasMinimized && isDesktopIcon && sourceEvent.detail > 0) {
+        _desktopLaunchGuard = {
+          x: sourceEvent.clientX || 0,
+          y: sourceEvent.clientY || 0,
+          until: Date.now() + 500
+        };
+      }
+      if (wasMinimized) {
+        const ws = document.getElementById('workspace');
+        if (ws) ws.scrollTop = 0;
+        const activeTab = appWindow.querySelector('.win95-window-tab.active');
+        if (activeTab) {
+          try { activeTab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+        }
+      }
     }
   }
 
   const navTriggers = document.querySelectorAll('[data-fn]');
   for (let i = 0; i < navTriggers.length; i++) {
-    navTriggers[i].addEventListener('click', function () {
-      _navigateTo(this.getAttribute('data-fn'));
+    navTriggers[i].addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      _navigateTo(this.getAttribute('data-fn'), e);
     });
   }
 
@@ -1371,6 +1461,7 @@
   };
 
   window.setWorkspaceContent = function (content) {
+    _wsRenderSeq++;
     const ws = document.getElementById('workspace');
     if (!ws) return;
     ws.innerHTML = '<div class="bau-content-animate">' + _val(content) + '</div>';
@@ -1406,25 +1497,8 @@
     }
     const map = { 1: 0, 7: 1, 2: 2, 3: 3, 4: 4, 6: 5, 9: 6, 5: 7, 8: 8 };
     const extraTitles = { 10: 'البطاقة الذكية', 11: 'معادلة مواد دبلوم' };
-    const tabs = document.querySelectorAll('.win95-window-tab[data-idx]');
-    for (let i = 0; i < tabs.length; i++) {
-      tabs[i].classList.remove('active');
-      tabs[i].setAttribute('aria-selected', 'false');
-    }
-    const idx = map[pageId];
-    let titleText = extraTitles[pageId] || 'بوابة الطالب';
-    if (typeof idx !== 'undefined' && tabs[idx]) {
-      tabs[idx].classList.add('active');
-      tabs[idx].setAttribute('aria-selected', 'true');
-      titleText = NAV[idx].label;
-      try { tabs[idx].scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
-    }
-    const winTitle = document.getElementById('bauWindowTitle');
-    const tabTitle = document.getElementById('bauTaskTabTitle');
-    const statusText = document.getElementById('bauStatusText');
-    if (winTitle) winTitle.textContent = 'بوابة الطالب — ' + titleText;
-    if (tabTitle) tabTitle.textContent = titleText;
-    if (statusText) statusText.textContent = 'القسم الحالي: ' + titleText;
+    const idx = typeof map[pageId] === 'number' ? map[pageId] : -1;
+    _applyNavChrome(idx, extraTitles[pageId] || 'بوابة الطالب');
   };
 
   window.getMainStudentInfoCode = function () {
